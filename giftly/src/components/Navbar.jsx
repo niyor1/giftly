@@ -32,7 +32,7 @@ export default function Navbar() {
       <nav
         className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 transition-all duration-300 ${
           scrolled
-            ? "mt-3 rounded-2xl bg-deep-purple/70 backdrop-blur-xl border border-white/10"
+            ? "mt-3 rounded-2xl bg-surface border border-border"
             : "pt-3 sm:pt-5"
         }`}
       >
@@ -40,7 +40,7 @@ export default function Navbar() {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight">
             <span className="text-2xl">🎁</span>
-            <span className="text-gold">Giftly</span>
+            <span className="text-primary">Giftly</span>
           </Link>
 
           {/* Desktop links */}
@@ -55,7 +55,7 @@ export default function Navbar() {
           {/* Mobile hamburger */}
           <button
             type="button"
-            className="md:hidden rounded-lg p-2.5 sm:p-2 text-white/70 hover:text-gold transition-colors"
+            className="md:hidden rounded-lg p-2.5 sm:p-2 text-text-secondary hover:text-primary transition-colors"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
           >
@@ -65,7 +65,7 @@ export default function Navbar() {
 
         {/* Mobile menu */}
         {mobileOpen && (
-          <div className="md:hidden px-1 pb-4 border-t border-white/10 mt-2 pt-4 space-y-1">
+          <div className="md:hidden px-1 pb-4 border-t border-border mt-2 pt-4 space-y-1">
             {navLinks.map((link) => (
               <NavLink key={link.path} to={link.path} active={location.pathname === link.path}>
                 {link.label}
@@ -83,12 +83,12 @@ function NavLink({ to, active, children }) {
     <Link
       to={to}
       className={`relative py-3 sm:py-2 text-sm font-medium transition-colors ${
-        active ? "text-gold" : "text-white/70 hover:text-white"
+        active ? "text-primary" : "text-text-secondary hover:text-text"
       }`}
     >
       {children}
       {active && (
-        <span className="absolute -bottom-[5px] left-0 right-0 h-[2px] bg-gold rounded-full" />
+        <span className="absolute -bottom-[5px] left-0 right-0 h-[2px] bg-primary rounded-full" />
       )}
     </Link>
   );
