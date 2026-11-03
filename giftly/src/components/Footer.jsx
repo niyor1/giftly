@@ -17,23 +17,23 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-deep-purple-light/40">
+    <footer className="border-t border-border bg-surface">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           {/* Brand */}
           <div className="md:col-span-1">
             <Link to="/" className="flex items-center gap-2 text-lg font-bold">
               <span className="text-xl">🎁</span>
-              <span className="text-gold">Giftly</span>
+              <span className="text-primary">Giftly</span>
             </Link>
-            <p className="mt-3 text-sm text-white/50 leading-relaxed">
-              AI-powered gift discovery for every occasion, person, and budget.
+            <p className="mt-3 text-sm text-text-secondary leading-relaxed">
+              Personalized gift ideas for anyone, any occasion. No AI buzzwords — just thoughtful suggestions that feel like they came from a friend.
             </p>
           </div>
 
           {/* Nav */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-white/40 mb-4">
+            <h3 className="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-4">
               Navigate
             </h3>
             <ul className="space-y-2.5">
@@ -41,7 +41,7 @@ export default function Footer() {
                 <li key={link.path}>
                   <Link
                     to={link.path}
-                    className="text-sm text-white/60 hover:text-gold transition-colors"
+                    className="text-sm text-text-secondary hover:text-primary transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -52,7 +52,7 @@ export default function Footer() {
 
           {/* Social */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-white/40 mb-4">
+            <h3 className="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-4">
               Follow Us
             </h3>
             <ul className="flex gap-4">
@@ -63,7 +63,7 @@ export default function Footer() {
                     aria-label={label}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-white/40 hover:text-gold transition-colors"
+                    className="text-text-muted hover:text-primary transition-colors"
                   >
                     <Icon size={20} />
                   </a>
@@ -74,10 +74,10 @@ export default function Footer() {
 
           {/* Affiliate */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-white/40 mb-4">
+            <h3 className="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-4">
               Disclosure
             </h3>
-            <p className="text-xs text-white/35 leading-relaxed">
+            <p className="text-xs text-text-muted leading-relaxed">
               Giftly earns commissions from affiliate links on this site. This helps us keep the
               service free. Prices and availability are subject to change.
             </p>
@@ -85,12 +85,11 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/30 md:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-xs text-text-muted md:flex-row">
           <p>© {new Date().getFullYear()} Giftly. All rights reserved.</p>
           <p className="flex items-center gap-1">
-            Made with <Heart size={14} className="text-gold" fill="currentColor" /> for gift-givers everywhere
+            Made with <Heart size={14} className="text-primary" fill="currentColor" /> for gift-givers everywhere
           </p>
-          <p className="text-xs text-white/20">Powered by Gemini AI</p>
         </div>
       </div>
     </footer>

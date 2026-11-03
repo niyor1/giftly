@@ -4,7 +4,6 @@ import {
   ChevronDown,
   Search,
   Gift,
-  Sparkles,
 } from "lucide-react";
 
 // ─── Step data ──────────────────────────────────────────────────────
@@ -20,7 +19,7 @@ const steps = [
     emoji: "🎁",
     title: "Get personalised ideas",
     description:
-      "Our AI curates a list of unique gifts tailored to your recipient. Browse, save, and compare your favourites.",
+      "We curate a list of unique gifts tailored to your recipient. Browse, save, and compare your favourites.",
   },
   {
     emoji: "🛒",
@@ -79,27 +78,24 @@ const faqs = [
 
 function StepCard({ emoji, stepNumber, title, description }) {
   return (
-    <div className="group relative flex flex-col items-center rounded-2xl border border-transparent bg-white/[0.03] p-10 text-center transition-all duration-300 hover:border-gold/40 hover:shadow-lg hover:shadow-gold/5">
-      {/* Gold gradient accent bar at top */}
-      <div className="absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
-
-      {/* Large number badge */}
-      <div className="absolute left-6 top-6 flex h-10 w-10 items-center justify-center rounded-full bg-gold/10 text-lg font-bold text-gold">
-        {stepNumber}
-      </div>
-
-      {/* Emoji icon */}
-      <div className="mt-14 mb-6 flex h-28 w-28 items-center justify-center rounded-full bg-white/[0.03] text-6xl transition-all duration-300 group-hover:bg-gold/10">
+    <div className="group relative flex flex-col items-center rounded-2xl border border-border bg-surface p-10 text-center transition-all duration-300 hover:border-primary/40">
+      {/* Smaller icon treatment — no giant container */}
+      <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-primary-subtle text-3xl">
         {emoji}
       </div>
 
+      {/* Step number (kept — legitimate sequence) */}
+      <div className="absolute left-6 top-6 flex h-8 w-8 items-center justify-center rounded-full bg-accent/10 text-sm font-bold text-accent">
+        {stepNumber}
+      </div>
+
       {/* Title */}
-      <h3 className="mb-3 text-xl font-bold text-white group-hover:text-gold transition-colors">
+      <h3 className="mb-3 text-xl font-bold text-text group-hover:text-primary transition-colors">
         {title}
       </h3>
 
       {/* Description */}
-      <p className="max-w-sm text-sm leading-relaxed text-white/50">
+      <p className="max-w-sm text-sm leading-relaxed text-text-secondary">
         {description}
       </p>
     </div>
@@ -110,17 +106,17 @@ function FAQItem({ question, answer }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="border-b border-white/10 last:border-b-0">
+    <div className="border-b border-border last:border-b-0">
       <button
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between py-5 text-left transition-colors hover:text-gold"
+        className="flex w-full items-center justify-between py-5 text-left transition-colors hover:text-primary"
         aria-expanded={open}
       >
-        <span className="text-base font-semibold text-white">{question}</span>
+        <span className="text-base font-semibold text-text">{question}</span>
         <ChevronDown
           size={20}
-          className={`flex-shrink-0 text-white/30 transition-transform duration-300 ${
-            open ? "rotate-180 text-gold" : ""
+          className={`flex-shrink-0 text-text-muted transition-transform duration-300 ${
+            open ? "rotate-180 text-primary" : ""
           }`}
         />
       </button>
@@ -131,7 +127,7 @@ function FAQItem({ question, answer }) {
           open ? "max-h-96 pb-5" : "max-h-0"
         }`}
       >
-        <p className="text-sm leading-relaxed text-white/50">{answer}</p>
+        <p className="text-sm leading-relaxed text-text-secondary">{answer}</p>
       </div>
     </div>
   );
@@ -159,16 +155,13 @@ export default function HowItWorks() {
       {/* ── Hero ─────────────────────────────────────────────── */}
 
       <section className="mb-20 text-center">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gold/10">
-          <Sparkles size={32} className="text-gold" />
-        </div>
-        <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+        {/* No icon-in-rounded-square above heading — removed AI design tell */}
+        <h1 className="text-4xl font-extrabold tracking-tight text-text sm:text-5xl lg:text-6xl">
           Find the perfect gift{" "}
-          <span className="text-gold">in seconds</span>
+          <span className="text-primary">in seconds</span>
         </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg text-white/50">
-          Giftly uses AI to curate personalised gift ideas for anyone, any
-          occasion. Just describe who you're buying for — we'll do the rest.
+        <p className="mx-auto mt-5 max-w-2xl text-lg text-text-secondary">
+          We curate personalised gift ideas for anyone, any occasion. Just describe who you're buying for — we'll find something great.
         </p>
       </section>
 
@@ -192,15 +185,15 @@ export default function HowItWorks() {
 
       <section className="mb-28">
         <div className="mb-10 text-center">
-          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-text sm:text-4xl">
             Frequently Asked Questions
           </h2>
-          <p className="mt-3 text-lg text-white/50">
+          <p className="mt-3 text-lg text-text-secondary">
             Everything you need to know about Giftly.
           </p>
         </div>
 
-        <div className="mx-auto max-w-3xl rounded-2xl border border-white/10 bg-white/[0.02] px-6 py-4">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-border bg-surface px-6 py-4">
           {faqs.map((faq) => (
             <FAQItem key={faq.question} {...faq} />
           ))}
@@ -210,39 +203,36 @@ export default function HowItWorks() {
       {/* ── CTA ──────────────────────────────────────────────── */}
 
       <section className="mb-16">
-        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-br from-gold-subtle/50 via-white/[0.02] to-deep-purple-light/30 px-4 py-10 sm:px-16 sm:py-16 text-center">
-          {/* Background glow */}
-          <div className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full bg-gold/[0.06]" />
-          <div className="pointer-events-none absolute -bottom-20 -left-20 h-80 w-80 rounded-full bg-gold/[0.04]" />
-
+        {/* Flattened — no gradient background, no glow circles (removed AI design tells #5, #9) */}
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-surface px-4 py-10 sm:px-16 sm:py-16 text-center">
           <div className="relative">
-            <Gift size={40} className="mx-auto mb-5 text-gold" />
-            <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <Gift size={40} className="mx-auto mb-5 text-primary" />
+            <h2 className="text-3xl font-extrabold tracking-tight text-text sm:text-4xl">
               Ready to find the perfect gift?
             </h2>
-            <p className="mx-auto mt-3 max-w-md text-lg text-white/50">
+            <p className="mx-auto mt-3 max-w-md text-lg text-text-secondary">
               Start by describing who you're buying for.
             </p>
 
-            {/* Inline search bar */}
+            {/* Inline search bar — solid background instead of glass */}
             <form
               onSubmit={handleSearch}
               className="mx-auto mt-8 w-full max-w-lg"
             >
-              <div className="flex items-stretch rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm focus-within:border-gold/40 focus-within:shadow-md focus-within:shadow-gold/10 transition-all">
+              <div className="flex items-stretch rounded-xl border border-border bg-surface focus-within:border-primary/40 transition-all">
                 <div className="flex items-center pl-4 sm:pl-5 pointer-events-none">
-                  <Search size={20} className="text-white/30" />
+                  <Search size={20} className="text-text-muted" />
                 </div>
                 <input
                   type="text"
                   placeholder="e.g. My dad, 60, loves fishing, budget £50"
-                  className="flex-1 min-w-0 rounded-xl border-0 bg-transparent py-4 px-4 sm:px-5 text-base text-white placeholder-white/30 outline-none"
+                  className="flex-1 min-w-0 rounded-xl border-0 bg-transparent py-4 px-4 sm:px-5 text-base text-text placeholder-text-muted outline-none"
                 />
                 <button
                   type="submit"
-                  className="flex items-center gap-2 rounded-r-xl bg-gold px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-bold text-deep-purple shadow-lg shadow-gold/20 transition-all hover:bg-gold-hover disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex items-center gap-2 rounded-r-xl bg-primary px-4 sm:px-6 py-3 sm:py-4 text-xs sm:text-sm font-bold text-bg shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <Sparkles size={16} />
+                  <Gift size={16} />
                   Find gifts
                 </button>
               </div>
@@ -261,7 +251,7 @@ export default function HowItWorks() {
                       });
                       navigate(`/results?${params.toString()}`);
                     }}
-                    className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/60 transition-all hover:border-gold/40 hover:bg-gold-subtle hover:text-gold"
+                    className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-text-muted transition-all hover:border-primary/40 hover:bg-primary-subtle hover:text-primary"
                   >
                     {occasion}
                   </button>
