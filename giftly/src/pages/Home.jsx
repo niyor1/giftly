@@ -44,7 +44,32 @@ const surprisePrompts = [
   "My grandad who loves gardening and the outdoors",
 ];
 
+const stats = [
+  { value: "10,000+", label: "gift ideas" },
+  { value: "500+", label: "occasions covered" },
+  { value: "50,000+", label: "loved by users" },
+];
+
 // ─── Sub-components ────────────────────────────────────────────────
+
+function StatsBar() {
+  return (
+    <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-center justify-center gap-8 md:gap-16">
+        {stats.map((stat) => (
+          <div key={stat.label} className="text-center">
+            <p className="text-3xl font-extrabold tracking-tight text-gold sm:text-4xl">
+              {stat.value}
+            </p>
+            <p className="mt-1 text-sm font-medium uppercase tracking-widest text-white/50">
+              {stat.label}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 function SearchBar({ onSearch }) {
   const [query, setQuery] = useState("");
@@ -76,14 +101,14 @@ function SearchBar({ onSearch }) {
 
   const charPercent = (query.length / maxChars) * 100;
   const charColor =
-    charPercent > 90 ? "bg-red-500" : charPercent > 70 ? "bg-yellow-500" : "bg-primary";
+    charPercent > 90 ? "bg-red-500" : charPercent > 70 ? "bg-yellow-500" : "bg-gold";
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      {/* Search input — solid surface, no glass */}
-      <div className="relative rounded-2xl border border-border bg-surface transition-shadow hover:shadow-lg focus-within:border-primary/40">
+      {/* Search input */}
+      <div className="relative rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm transition-shadow hover:shadow-lg hover:shadow-gold/5 focus-within:border-gold/40 focus-within:shadow-md focus-within:shadow-gold/10">
         <Search
-          className="absolute left-5 top-1/2 -translate-y-1/2 text-text-muted"
+          className="absolute left-5 top-1/2 -translate-y-1/2 text-white/30"
           size={22}
         />
         <input
@@ -91,12 +116,12 @@ function SearchBar({ onSearch }) {
           value={query}
           onChange={(e) => setQuery(e.target.value.slice(0, maxChars))}
           placeholder="e.g. My dad, 60, loves fishing, budget £50"
-          className="w-full rounded-2xl border-0 bg-transparent py-4 sm:py-5 pl-12 pr-10 sm:pl-14 sm:pr-12 text-base sm:text-lg text-text placeholder-text-muted outline-none"
+          className="w-full rounded-2xl border-0 bg-transparent py-4 sm:py-5 pl-12 pr-10 sm:pl-14 sm:pr-12 text-base sm:text-lg text-white placeholder-white/30 outline-none"
         />
         {query && (
           <button
             onClick={handleClear}
-            className="absolute right-5 top-1/2 -translate-y-1/2 rounded-full p-1 text-text-muted hover:text-text transition-colors"
+            className="absolute right-5 top-1/2 -translate-y-1/2 rounded-full p-1 text-white/40 hover:text-white transition-colors"
             aria-label="Clear search"
           >
             <XIcon size={16} />
@@ -106,18 +131,18 @@ function SearchBar({ onSearch }) {
 
       {/* Character counter */}
       <div className="mt-1.5 flex items-center gap-2 px-1">
-        <div className="h-1 flex-1 overflow-hidden rounded-full bg-border">
+        <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
           <div
             className={`h-full rounded-full transition-all duration-200 ${charColor}`}
             style={{ width: `${charPercent}%` }}
           />
         </div>
-        <span className="text-xs text-text-muted tabular-nums">{query.length}/{maxChars}</span>
+        <span className="text-xs text-white/35 tabular-nums">{query.length}/{maxChars}</span>
       </div>
 
       {/* Budget slider */}
       <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
-        <label htmlFor="budget" className="text-sm font-medium text-text-muted whitespace-nowrap sm:w-16">
+        <label htmlFor="budget" className="text-sm font-medium text-white/50 whitespace-nowrap sm:w-16">
           Budget:
         </label>
         <div className="flex-1 w-full flex items-center gap-3">
@@ -130,9 +155,9 @@ function SearchBar({ onSearch }) {
             value={budget}
             onChange={(e) => setBudget(Number(e.target.value))}
             aria-label="Maximum budget in pounds"
-            className="w-full accent-primary cursor-pointer"
+            className="w-full accent-gold cursor-pointer"
           />
-          <span className="text-sm font-semibold text-accent tabular-nums whitespace-nowrap sm:w-20 sm:text-right">
+          <span className="text-sm font-semibold text-gold tabular-nums whitespace-nowrap sm:w-20 sm:text-right">
             £{budget}
           </span>
         </div>
@@ -143,14 +168,14 @@ function SearchBar({ onSearch }) {
         <button
           onClick={() => onSearch?.(query, budget)}
           disabled={!query.trim() || aiLoading}
-          className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-primary px-8 py-3.5 text-base sm:text-lg font-bold text-bg shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover hover:shadow-primary-hover/30 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gold px-8 py-3.5 text-base sm:text-lg font-bold text-deep-purple shadow-lg shadow-gold/20 transition-all hover:bg-gold-hover hover:shadow-gold-hover/30 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100 disabled:hover:shadow-gold/20"
         >
           <Gift size={20} />
           Find Gifts
         </button>
         <button
           onClick={handleSurpriseMe}
-          className="flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-border px-5 py-3.5 text-sm font-medium text-text-muted transition-all hover:border-primary/40 hover:text-primary hover:bg-primary-subtle"
+          className="flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-white/10 px-5 py-3.5 text-sm font-medium text-white/60 transition-all hover:border-gold/40 hover:text-gold hover:bg-gold-subtle"
         >
           <Sparkles size={16} />
           Surprise me
@@ -159,7 +184,7 @@ function SearchBar({ onSearch }) {
 
       {/* Recipient presets */}
       <div className="mt-8">
-        <p className="mb-3 text-center text-xs font-semibold text-text-muted uppercase tracking-widest">
+        <p className="mb-3 text-center text-xs font-semibold uppercase tracking-widest text-white/30">
           Who are you buying for?
         </p>
         <div className="flex flex-wrap justify-center gap-2">
@@ -167,7 +192,7 @@ function SearchBar({ onSearch }) {
             <button
               key={preset.label}
               onClick={() => appendPreset(`${preset.emoji} ${preset.label}`)}
-              className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-text-secondary transition-all hover:border-primary/40 hover:bg-primary-subtle hover:text-primary"
+              className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/70 transition-all hover:border-gold/40 hover:bg-gold-subtle hover:text-gold"
             >
               {preset.emoji} {preset.label}
             </button>
@@ -177,7 +202,7 @@ function SearchBar({ onSearch }) {
 
       {/* Occasion tags */}
       <div className="mt-6">
-        <p className="mb-3 text-center text-xs font-semibold text-text-muted uppercase tracking-widest">
+        <p className="mb-3 text-center text-xs font-semibold uppercase tracking-widest text-white/30">
           What's the occasion?
         </p>
         <div className="flex flex-wrap justify-center gap-2">
@@ -185,7 +210,7 @@ function SearchBar({ onSearch }) {
             <button
               key={tag.label}
               onClick={() => appendPreset(`${tag.emoji} ${tag.label}`)}
-              className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium text-text-secondary transition-all hover:border-primary/40 hover:bg-primary-subtle hover:text-primary"
+              className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/70 transition-all hover:border-gold/40 hover:bg-gold-subtle hover:text-gold"
             >
               {tag.emoji} {tag.label}
             </button>
@@ -200,13 +225,13 @@ function SearchBar({ onSearch }) {
 
 function SkeletonCard() {
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface">
-      <div className="aspect-[3/2] animate-pulse bg-surface-hover" />
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+      <div className="aspect-[3/2] animate-pulse bg-white/5" />
       <div className="flex flex-1 flex-col p-5">
-        <div className="mt-1.5 h-4 w-1/3 animate-pulse rounded bg-border" />
-        <div className="mt-2 h-5 w-full animate-pulse rounded bg-border" />
-        <div className="mt-2 h-4 w-3/4 animate-pulse rounded bg-border" />
-        <div className="mt-4 h-6 w-1/4 animate-pulse rounded bg-border" />
+        <div className="mt-1.5 h-4 w-1/3 animate-pulse rounded bg-white/10" />
+        <div className="mt-2 h-5 w-full animate-pulse rounded bg-white/10" />
+        <div className="mt-2 h-4 w-3/4 animate-pulse rounded bg-white/10" />
+        <div className="mt-4 h-6 w-1/4 animate-pulse rounded bg-white/10" />
       </div>
     </div>
   );
@@ -236,11 +261,11 @@ function PopularGifts() {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
       <div className="mb-10 text-center">
-        <h2 className="text-3xl font-extrabold tracking-tight text-text sm:text-4xl">
+        <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           Popular Gift Ideas
         </h2>
-        <p className="mt-3 text-lg text-text-secondary">
-          See what other gift-givers are choosing this season.
+        <p className="mt-3 text-lg text-white/50">
+          Hand-picked gifts our users love most this season.
         </p>
       </div>
 
@@ -260,7 +285,7 @@ function PopularGifts() {
       <div className="mt-10 text-center">
         <Link
           to="/occasions"
-          className="inline-flex items-center gap-2 rounded-xl border border-border px-8 py-3.5 text-base font-semibold text-text-secondary transition-all hover:border-primary/40 hover:text-primary hover:bg-primary-subtle"
+          className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-8 py-3.5 text-base font-semibold text-white transition-all hover:border-gold/40 hover:text-gold hover:bg-gold-subtle"
         >
           View all occasions →
         </Link>
@@ -286,36 +311,35 @@ function ReviewsSection() {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
       <div className="mb-10 text-center">
-        <h2 className="text-3xl font-extrabold tracking-tight text-text sm:text-4xl">
+        <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
           What Our Users Say
         </h2>
-        <p className="mt-3 text-lg text-text-secondary">
+        <p className="mt-3 text-lg text-white/50">
           Real stories from real gift-givers.
         </p>
       </div>
 
-      {/* 2-col grid instead of 4 — more readable */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
         {customerReviews.map((review, i) => (
           <article
             key={i}
-            className="flex flex-col rounded-2xl border border-border bg-surface p-6 transition-all hover:border-primary/30 hover:bg-surface-hover"
+            className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition-all hover:border-gold/30 hover:bg-white/[0.06]"
           >
             <StarRating rating={review.rating} />
-            <p className="mt-4 flex-1 text-sm leading-relaxed text-text-secondary">
+            <p className="mt-4 flex-1 text-sm leading-relaxed text-white/70">
               "{review.comment}"
             </p>
-            <div className="mt-5 flex items-center gap-3 border-t border-border pt-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/20 text-sm font-bold text-primary">
+            <div className="mt-5 flex items-center gap-3 border-t border-white/10 pt-4">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gold/20 text-sm font-bold text-gold">
                 {review.name.charAt(0)}
               </div>
               <div>
-                <p className="text-sm font-semibold text-text">{review.name}</p>
-                <p className="text-xs text-text-muted">{review.location}</p>
+                <p className="text-sm font-semibold text-white">{review.name}</p>
+                <p className="text-xs text-white/40">{review.location}</p>
               </div>
             </div>
             {review.occasion && (
-              <span className="mt-3 inline-flex w-fit items-center gap-1 rounded-full border border-border bg-surface px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-text-muted">
+              <span className="mt-3 inline-flex w-fit items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-white/40">
                 {occasionEmojis[review.occasion] || "🎁"} {review.occasion.replace(/-/g, " ")}
               </span>
             )}
@@ -331,18 +355,21 @@ function ReviewsSection() {
 export default function Home({ onSearch }) {
   return (
     <div className="relative overflow-hidden">
-      {/* No decorative glow — removed AI design tell */}
+      {/* Subtle background glow */}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="absolute left-1/2 top-0 h-[600px] w-[800px] -translate-x-1/2 rounded-full bg-gold/[0.03]" />
+      </div>
 
       {/* Hero */}
       <section className="mx-auto w-full max-w-7xl px-4 pt-16 pb-8 sm:px-6 lg:px-8">
         <div className="text-center">
-          <h1 className="text-5xl font-extrabold tracking-tight text-text sm:text-6xl lg:text-7xl">
+          <h1 className="text-5xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-7xl">
             Find the perfect gift
             <br />
-            <span className="text-primary">for anyone</span>
+            <span className="text-gold">for anyone</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-text-secondary sm:text-xl">
-            Just describe who you're buying for and we'll find something great.
+          <p className="mx-auto mt-6 max-w-xl text-lg text-white/50 sm:text-xl">
+            Just describe who you're buying for and we'll do the rest.
           </p>
         </div>
 
@@ -351,7 +378,8 @@ export default function Home({ onSearch }) {
         </div>
       </section>
 
-      {/* Stats bar removed — vague numbers with no context (AI design tell #11) */}
+      {/* Stats bar */}
+      <StatsBar />
 
       {/* Popular gifts */}
       <PopularGifts />

@@ -30,13 +30,13 @@ export default class ErrorBoundary extends Component {
               <line x1="9" y1="9" x2="15" y2="15" />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-text mb-2">Something went wrong</h2>
-          <p className="text-sm text-text-muted max-w-md mb-6">
+          <h2 className="text-2xl font-bold text-white mb-2">Something went wrong</h2>
+          <p className="text-sm text-white/40 max-w-md mb-6">
             {this.state.error?.message || "An unexpected error occurred."}
           </p>
           <button
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="rounded-xl bg-primary px-8 py-3 text-base font-bold text-bg shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover"
+            className="rounded-xl bg-gold px-8 py-3 text-base font-bold text-deep-purple shadow-lg shadow-gold/20 transition-all hover:bg-gold-hover"
           >
             Try again
           </button>

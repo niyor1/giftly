@@ -24,11 +24,10 @@ export default function CookieBanner() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 animate-slide-up">
       <div className="mx-auto max-w-7xl px-4 pb-6 pt-4 sm:px-6 lg:px-8">
-        {/* Solid surface instead of glassmorphism (removed backdrop-blur-xl and bg-opacity) */}
-        <div className="rounded-2xl border border-border bg-surface p-5 shadow-2xl sm:p-6">
+        <div className="rounded-2xl border border-white/10 bg-deep-purple-light/95 backdrop-blur-xl p-5 shadow-2xl sm:p-6">
           <div className="flex items-start gap-4">
-            <div className="flex-1 text-sm leading-relaxed text-text-secondary sm:text-base">
-              <p className="font-semibold text-text mb-1">
+            <div className="flex-1 text-sm leading-relaxed text-white/70 sm:text-base">
+              <p className="font-semibold text-white mb-1">
                 🍪 Cookies & Affiliate Disclosure
               </p>
               <p>
@@ -37,7 +36,7 @@ export default function CookieBanner() {
             </div>
             <button
               onClick={dismiss}
-              className="flex-shrink-0 rounded-full p-1.5 text-text-muted hover:text-text transition-colors"
+              className="flex-shrink-0 rounded-full p-1.5 text-white/40 hover:text-white transition-colors"
               aria-label="Dismiss"
             >
               <X size={20} />

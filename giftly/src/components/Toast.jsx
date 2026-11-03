@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { X, CheckCircle, Copy } from "lucide-react";
 
 const toastConfig = {
-  success: { icon: CheckCircle, bg: "bg-emerald/20 border-emerald/30 text-emerald" },
+  success: { icon: CheckCircle, bg: "bg-emerald-500/20 border-emerald-500/30 text-emerald-400" },
   info: { icon: Copy, bg: "bg-sky-500/20 border-sky-500/30 text-sky-400" },
 };
 

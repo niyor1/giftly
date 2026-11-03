@@ -15,17 +15,17 @@ const saveWishlists = saveNamedLists;
 
 function EmptyState({ onSearch }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-surface py-24 text-center">
-      <div className="rounded-full bg-primary-subtle p-6">
-        <Heart size={48} className="text-primary/40" />
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] py-24 text-center">
+      <div className="rounded-full bg-gold/10 p-6">
+        <Heart size={48} className="text-gold/40" />
       </div>
-      <h3 className="mt-6 text-xl font-bold text-text">Your wishlist is empty</h3>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
+      <h3 className="mt-6 text-xl font-bold text-white">Your wishlist is empty</h3>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-white/40">
         Browse gift ideas and tap the heart icon on any card to save it here.
       </p>
       <button
         onClick={onSearch}
-        className="mt-8 flex items-center gap-2 rounded-xl bg-primary px-8 py-3 text-base font-bold text-bg shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover"
+        className="mt-8 flex items-center gap-2 rounded-xl bg-gold px-8 py-3 text-base font-bold text-deep-purple shadow-lg shadow-gold/20 transition-all hover:bg-gold-hover hover:shadow-gold-hover/30"
       >
         <Search size={18} />
         Search for gifts
@@ -48,19 +48,19 @@ function WishlistItem({ gift, onRemove }) {
   const imageUrl = (gift.thumbnail || gift.imageUrl) && !imgError ? (gift.thumbnail || gift.imageUrl) : null;
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all hover:border-primary/40">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition-all duration-300 hover:-translate-y-1 hover:border-gold/40 hover:bg-white/[0.06] hover:shadow-lg hover:shadow-gold/5">
       {/* Image */}
-      <div className="relative aspect-[3/2] overflow-hidden bg-surface-hover">
+      <div className="relative aspect-[3/2] overflow-hidden bg-deep-purple-light/40">
         {imageUrl ? (
           <img
             src={imageUrl}
             alt={gift.title}
             loading="lazy"
             onError={() => setImgError(true)}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-all duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-text-muted/15">
+          <div className="flex h-full w-full items-center justify-center text-white/15">
             <span className="text-4xl">{gift.emoji || "🎁"}</span>
           </div>
         )}
@@ -70,9 +70,9 @@ function WishlistItem({ gift, onRemove }) {
           <span
             className={`absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${
               gift.badge === "Best Seller"
-                ? "bg-amber/20 text-amber border-amber/30"
+                ? "bg-amber-500/20 text-amber-400 border-amber-500/30"
                 : gift.badge === "Top Rated"
-                  ? "bg-emerald/20 text-emerald border-emerald/30"
+                  ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
                   : gift.badge === "Editor's Pick"
                     ? "bg-violet-500/20 text-violet-400 border-violet-500/30"
                     : gift.badge === "Trending"
@@ -88,7 +88,7 @@ function WishlistItem({ gift, onRemove }) {
         <button
           type="button"
           onClick={() => onRemove(gift.id)}
-          className="absolute right-3 top-3 rounded-full bg-black/40 p-2 text-text-secondary backdrop-blur-sm transition-all hover:bg-red-600/80 hover:text-white group-hover:bg-black/50"
+          className="absolute right-3 top-3 rounded-full bg-black/40 p-2 text-white/70 backdrop-blur-sm transition-all hover:bg-red-600/80 hover:text-white group-hover:bg-black/50"
           aria-label="Remove from wishlist"
           title="Remove"
         >
@@ -98,33 +98,33 @@ function WishlistItem({ gift, onRemove }) {
 
       {/* Content */}
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-xs font-medium uppercase tracking-widest text-text-muted">
+        <p className="text-xs font-medium uppercase tracking-widest text-white/30">
           {gift.category}
         </p>
-        <h3 className="mt-1.5 text-lg font-bold leading-snug text-text group-hover:text-primary transition-colors">
+        <h3 className="mt-1.5 text-lg font-bold leading-snug text-white group-hover:text-gold transition-colors">
           {gift.title || 'Gift Idea'}
         </h3>
-        <p className="mt-2 line-clamp-2 text-sm text-text-secondary leading-relaxed flex-1">
+        <p className="mt-2 line-clamp-2 text-sm text-white/50 leading-relaxed flex-1">
           {gift.description}
         </p>
 
         {/* Rating */}
         <div className="mt-4 flex items-center gap-2">
           <StarRating rating={gift.rating} />
-          <span className="text-sm font-semibold text-text-secondary">{gift.rating}</span>
-          <span className="text-xs text-text-muted">
+          <span className="text-sm font-semibold text-white/80">{gift.rating}</span>
+          <span className="text-xs text-white/30">
             ({(gift.reviewCount?.toLocaleString() ?? 'N/A')} reviews)
           </span>
         </div>
 
         {/* Price + CTA */}
-        <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-          <span className="text-sm font-bold text-accent">{priceLabel}</span>
+        <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4">
+          <span className="text-sm font-bold text-gold">{priceLabel}</span>
           <a
             href={gift.productLink || gift.affiliateUrl || "#"}
             rel="noopener noreferrer"
             target="_blank"
-            className="rounded-lg bg-primary-subtle px-4 py-2 text-sm font-semibold text-primary transition-all hover:bg-primary hover:text-bg"
+            className="rounded-lg bg-gold/10 px-4 py-2 text-sm font-semibold text-gold transition-all hover:bg-gold hover:text-deep-purple"
           >
             View Gift
           </a>
@@ -158,15 +158,15 @@ function NameModal({ open, onClose, onSubmit, initialName = "", title }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-black/60"
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl">
+      <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-deep-purple-light p-6 shadow-2xl">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-text">{title}</h2>
+          <h2 className="text-lg font-bold text-white">{title}</h2>
           <button
             onClick={onClose}
-            className="rounded-full p-1 text-text-muted hover:text-text"
+            className="rounded-full p-1 text-white/40 hover:text-white"
             aria-label="Close"
           >
             <X size={20} />
@@ -180,20 +180,20 @@ function NameModal({ open, onClose, onSubmit, initialName = "", title }) {
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Dad's Birthday"
             autoFocus
-            className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-text placeholder-text-muted focus:border-primary/40 focus:outline-none"
+            className="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white placeholder-white/30 focus:border-gold/40 focus:outline-none"
           />
           <div className="mt-4 flex justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-secondary transition-all hover:text-text"
+              className="rounded-lg border border-white/10 px-4 py-2.5 text-sm font-medium text-white/60 transition-all hover:text-white"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!name.trim()}
-              className="rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-bg shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg bg-gold px-6 py-2.5 text-sm font-bold text-deep-purple shadow-lg shadow-gold/20 transition-all hover:bg-gold-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
               {initialName ? "Save" : "Create"}
             </button>
@@ -212,17 +212,17 @@ function ConfirmDialog({ open, title, message, onConfirm, onCancel }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="absolute inset-0 bg-black/60"
-        onClick={onClose}
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={onCancel}
       />
-      <div className="relative w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-2xl text-center">
-        <h2 className="text-lg font-bold text-text">{title}</h2>
-        <p className="mt-3 text-sm text-text-secondary">{message}</p>
+      <div className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-deep-purple-light p-6 shadow-2xl text-center">
+        <h2 className="text-lg font-bold text-white">{title}</h2>
+        <p className="mt-3 text-sm text-white/50">{message}</p>
         <div className="mt-6 flex justify-center gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-text-secondary transition-all hover:text-text"
+            className="rounded-lg border border-white/10 px-5 py-2.5 text-sm font-medium text-white/60 transition-all hover:text-white"
           >
             Cancel
           </button>
@@ -436,13 +436,13 @@ export default function Wishlist() {
       {/* Header */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-text sm:text-4xl">
+          <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             Your Wishlist
           </h1>
           {priceRange && (
-            <p className="mt-2 text-sm text-text-secondary">
+            <p className="mt-2 text-sm text-white/40">
               Estimated total:{" "}
-              <span className="font-semibold text-accent">
+              <span className="font-semibold text-gold">
                 £{priceRange.min} – £{priceRange.max}
               </span>{" "}
               · {activeList?.items.length || 0} item{activeList?.items.length !== 1 ? "s" : ""}
@@ -454,7 +454,7 @@ export default function Wishlist() {
           <button
             onClick={handleShare}
             disabled={!activeList || !activeList.items.length}
-            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-secondary transition-all hover:border-primary/40 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm font-medium text-white/60 transition-all hover:border-gold/40 hover:text-gold disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Share2 size={16} />
             Share wishlist
@@ -462,7 +462,7 @@ export default function Wishlist() {
           {activeList && activeList.items.length > 0 && (
             <button
               onClick={() => setShowConfirmClear(true)}
-              className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-secondary transition-all hover:border-red-500/40 hover:text-red-400"
+              className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-white/10 px-4 py-2.5 text-sm font-medium text-white/60 transition-all hover:border-red-500/40 hover:text-red-400"
             >
               <Trash2 size={16} />
               Clear all
@@ -480,8 +480,8 @@ export default function Wishlist() {
                 onClick={() => setActiveId(id)}
                 className={`rounded-lg px-4 py-2 text-sm font-medium transition-all whitespace-nowrap ${
                   activeId === id
-                    ? "bg-primary-subtle text-primary"
-                    : "text-text-secondary hover:text-text hover:bg-surface-hover"
+                    ? "bg-gold/20 text-gold"
+                    : "text-white/50 hover:text-white hover:bg-white/5"
                 }`}
               >
                 {list.name}
@@ -489,7 +489,7 @@ export default function Wishlist() {
               {listCount > 1 && (
                 <button
                   onClick={() => handleDeleteList(id)}
-                  className="rounded p-1 text-text-muted/20 hover:text-red-400 transition-colors"
+                  className="rounded p-1 text-white/20 hover:text-red-400 transition-colors"
                   aria-label={`Delete ${list.name}`}
                   title={`Delete ${list.name}`}
                 >
@@ -500,7 +500,7 @@ export default function Wishlist() {
           ))}
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-1.5 rounded-lg border border-dashed border-border px-3 py-2 text-sm font-medium text-text-muted transition-all hover:border-primary/40 hover:text-primary"
+            className="flex items-center gap-1.5 rounded-lg border border-dashed border-white/20 px-3 py-2 text-sm font-medium text-white/40 transition-all hover:border-gold/40 hover:text-gold"
           >
             <Plus size={16} />
             New list
@@ -511,19 +511,19 @@ export default function Wishlist() {
       {/* Content */}
       {!activeList || !activeList.items.length ? (
         showFlatSuggestion ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-primary/20 bg-primary-subtle py-24 text-center">
-            <div className="rounded-full bg-primary-subtle p-6">
-              <Heart size={48} className="text-primary/40" />
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-gold/20 bg-gold/[0.03] py-24 text-center">
+            <div className="rounded-full bg-gold/10 p-6">
+              <Heart size={48} className="text-gold/40" />
             </div>
-            <h3 className="mt-6 text-xl font-bold text-text">
+            <h3 className="mt-6 text-xl font-bold text-white">
               You have {flatWishlist.ids.size} saved gift{flatWishlist.ids.size !== 1 ? "s" : ""}
             </h3>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-white/40">
               Create a named wishlist to organize your saved gifts.
             </p>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="mt-8 flex items-center gap-2 rounded-xl bg-primary px-8 py-3 text-base font-bold text-bg shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover"
+              className="mt-8 flex items-center gap-2 rounded-xl bg-gold px-8 py-3 text-base font-bold text-deep-purple shadow-lg shadow-gold/20 transition-all hover:bg-gold-hover"
             >
               <Plus size={18} />
               Create your first wishlist
