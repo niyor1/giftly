@@ -5,7 +5,7 @@ export const giftIdeas = [
     id: 1,
     title: "Personalized Stargaze Map",
     description:
-      "A custom star-map poster showing the exact night sky from any special date and location—perfect for anniversaries or birthdays.",
+      "A custom star-map poster showing the exact night sky from any special date and location, perfect for anniversaries or birthdays.",
     priceRange: "£29 – £59",
     category: "Art & Decor",
     occasion: "anniversary",
@@ -19,7 +19,7 @@ export const giftIdeas = [
     id: 2,
     title: "Scented Soy Candle Set",
     description:
-      "Hand-poured soy candles in three seasonal scents—lavender fields, cedar & vanilla, and citrus grove. Each burns for 40+ hours.",
+      "Hand-poured soy candles in three seasonal scents: lavender fields, cedar & vanilla, and citrus grove. Each burns for 40+ hours.",
     priceRange: "£35 – £48",
     category: "Home & Living",
     occasion: "birthday",
@@ -33,7 +33,7 @@ export const giftIdeas = [
     id: 3,
     title: "Indoor Herb Garden Kit",
     description:
-      "Everything needed to grow basil, mint, and parsley on a windowsill—includes seeds, pots, organic soil, and a growing guide.",
+      "Everything needed to grow basil, mint, and parsley on a windowsill. Includes seeds, pots, organic soil, and a growing guide.",
     priceRange: "£24 – £39",
     category: "Gardening",
     occasion: "housewarming",
@@ -61,7 +61,7 @@ export const giftIdeas = [
     id: 5,
     title: "Gourmet Coffee Sampler",
     description:
-      "Single-origin beans from six countries—Ethiopia, Colombia, Guatemala, Kenya, Sumatra, and Jamaica. Includes tasting notes card.",
+      "Single-origin beans from six countries: Ethiopia, Colombia, Guatemala, Kenya, Sumatra, and Jamaica. Includes tasting notes card.",
     priceRange: "£32 – £56",
     category: "Food & Drink",
     occasion: "graduation",
@@ -161,7 +161,7 @@ export const giftIdeas = [
     id: 12,
     title: "Adventures in Aromatics Perfume Set",
     description:
-      "Six miniature artisan perfumes inspired by cities around the world—Paris, Tokyo, Marrakech, and more. Leather gift case included.",
+      "Six miniature artisan perfumes inspired by cities around the world: Paris, Tokyo, Marrakech, and more. Leather gift case included.",
     priceRange: "£48 – £78",
     category: "Beauty & Fragrance",
     occasion: "birthday",
@@ -230,7 +230,7 @@ export const customerReviews = [
     location: "Miami, FL",
     rating: 4,
     comment:
-      "Bath bombs are luxurious and long-lasting. The lavender one is my favorite. Packaging was beautiful too—great for gifting.",
+      "Bath bombs are luxurious and long-lasting. The lavender one is my favorite. Packaging was beautiful too, great for gifting.",
     occasion: "christmas",
   },
   {

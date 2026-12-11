@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Search, Cake, Heart, TreePine, Flower2, House, GraduationCap, HandHeart, Gift, Calendar, ArrowRight, Users, Baby, Handshake, Briefcase, Armchair, Headphones, PawPrint, User } from "lucide-react";
 import { occasions, recipientPresets } from "../data/mockData";
 
 // ─── Helpers ──────────────────────────────────────────────────────
@@ -26,49 +26,53 @@ function getPopularOccasions() {
 
 // ─── Occasion Card component ──────────────────────────────────────
 
+const occasionIcons = {
+  Birthday: Cake, Anniversary: Heart, Christmas: TreePine, "Valentine's Day": Heart,
+  "Mother's Day": Flower2, "Father's Day": Gift, Wedding: HandHeart,
+  Graduation: GraduationCap, Housewarming: House, "Memorial / Sympathy": Flower2,
+};
+
+const recipientIcons = {
+  "Partner / Spouse": Heart, Parent: Users, Child: Baby, Friend: Handshake,
+  "Coworker / Boss": Briefcase, Grandparent: Armchair, Teenager: Headphones, "Pet Lover": PawPrint,
+};
+
 function OccasionCard({ occasion, onClick }) {
+  const Icon = occasionIcons[occasion.name] ?? Calendar;
   return (
     <button
       onClick={() => onClick(occasion.examplePrompt)}
-      className="group flex flex-col items-center gap-4 rounded-2xl border border-border bg-surface p-8 text-center transition-all hover:border-primary/40 hover:bg-surface-hover"
+      className="group flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6 text-left transition-colors hover:border-accent"
     >
-      <span className="text-5xl">
-        {occasion.emoji}
-      </span>
-      <h3 className="text-xl font-bold text-text group-hover:text-primary transition-colors">
+      <h3 className="flex items-center gap-2.5 text-2xl font-bold">
+        <Icon size={24} className="text-accent" aria-hidden="true" />
         {occasion.name}
       </h3>
-      <p className="max-w-xs text-sm leading-relaxed text-text-secondary">
-        {occasion.examplePrompt}
-      </p>
-      <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary opacity-80 group-hover:opacity-100 transition-all">
-        Explore gifts
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M5 12h14M12 5l7 7-7 7" />
-        </svg>
+      <p className="leading-relaxed text-text-secondary">{occasion.examplePrompt}</p>
+      <span className="mt-auto inline-flex items-center gap-1 pt-2 font-semibold text-primary-hover group-hover:underline">
+        See gift ideas <ArrowRight size={16} aria-hidden="true" />
       </span>
     </button>
   );
 }
 
-// ─── Recipient Card component ──────────────────────────────────────
+// ─── Compact row, used for the full occasion and recipient lists ─────
 
-function RecipientCard({ preset, onClick }) {
+function ShortcutRow({ icon, title, hint, onClick }) {
   return (
-    <button
-      onClick={() => onClick(preset.promptHint)}
-      className="group flex items-center gap-4 rounded-xl border border-border bg-surface p-5 text-left transition-all hover:border-primary/40 hover:bg-surface-hover"
-    >
-      <span className="text-3xl">
-        {preset.emoji}
-      </span>
-      <div>
-        <h3 className="font-semibold text-text group-hover:text-primary transition-colors">
-          {preset.label}
-        </h3>
-        <p className="text-sm text-text-muted italic">"{preset.promptHint}"</p>
-      </div>
-    </button>
+    <li className="border-b border-border">
+      <button
+        onClick={onClick}
+        className="group flex w-full items-start gap-3 py-4 text-left"
+      >
+        <span className="mt-0.5 shrink-0 text-primary-hover" aria-hidden="true">{icon}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-lg font-bold group-hover:text-primary-hover">{title}</span>
+          <span className="block leading-relaxed text-text-secondary">{hint}</span>
+        </span>
+        <ArrowRight size={18} className="mt-1 shrink-0 text-text-muted transition-colors group-hover:text-primary-hover" aria-hidden="true" />
+      </button>
+    </li>
   );
 }
 
@@ -95,16 +99,16 @@ export default function Occasions() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       {/* Page hero */}
-      <div className="mb-14 text-center">
-        <h1 className="text-4xl font-extrabold tracking-tight text-text sm:text-5xl">
-          Shop by Occasion
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg text-text-secondary">
-          Browse gift ideas organized by the special moments in your life.
-        </p>
+      <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-4xl font-extrabold sm:text-5xl">Gifts by occasion</h1>
+          <p className="mt-3 max-w-xl text-lg text-text-secondary">
+            Pick the moment or the person, and we'll start the search for you.
+          </p>
+        </div>
 
         {/* Search filter */}
-        <div className="mx-auto mt-8 w-full max-w-md">
+        <div className="w-full md:max-w-xs">
           <div className="relative">
             <Search
               className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted"
@@ -114,65 +118,48 @@ export default function Occasions() {
               type="text"
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
+              aria-label="Search occasions"
               placeholder="Search occasions…"
-              className="w-full rounded-xl border border-border bg-surface py-3 pl-12 pr-4 text-sm text-text placeholder-text-muted focus:border-primary/40 focus:outline-none"
+              className="w-full rounded-xl border border-border bg-surface py-3 pl-12 pr-4 text-base text-text placeholder-text-muted focus:border-primary-hover focus:outline-none"
             />
           </div>
         </div>
       </div>
 
-      {/* Popular right now — removed uppercase label above heading (AI design tell #4) */}
-      <section className="mb-16">
-        <h2 className="mb-8 text-center text-lg font-semibold text-text">
-          Popular Right Now
-        </h2>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-          {popular.map((occasion) => (
-            <button
-              key={occasion.name}
-              onClick={() => handleNavigate(occasion.examplePrompt)}
-              className="relative overflow-hidden rounded-2xl border-2 border-primary/40 bg-primary-subtle p-8 text-center transition-all hover:border-primary"
-            >
-              {/* Removed "Trending" pill badge (AI design tell #4) */}
-              <span className="mt-6 block text-5xl">{occasion.emoji}</span>
-              <h3 className="mt-4 text-xl font-bold text-primary">
-                {occasion.name}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                {occasion.examplePrompt}
-              </p>
-            </button>
-          ))}
+      {popular.length > 0 && !searchFilter && <section className="mb-16">
+        <h2 className="mb-5 text-2xl font-bold">Popular right now</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {popular.map(occasion => <OccasionCard key={occasion.name} occasion={occasion} onClick={handleNavigate} />)}
         </div>
-      </section>
+      </section>}
 
-      {/* All occasions grid — removed uppercase label above heading */}
-      <section className="mb-16">
-        <h2 className="mb-8 text-center text-lg font-semibold text-text">
-          All Occasions
-        </h2>
-        {filteredOccasions.length === 0 ? (
-          <p className="text-center text-text-muted">No occasions match "{searchFilter}"</p>
-        ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredOccasions.map((occasion) => (
-              <OccasionCard key={occasion.name} occasion={occasion} onClick={handleNavigate} />
-            ))}
-          </div>
-        )}
-      </section>
+      <div className="grid gap-x-12 gap-y-16 lg:grid-cols-[3fr_2fr]">
+        <section>
+          <h2 className="mb-2 text-2xl font-bold">All occasions</h2>
+          {filteredOccasions.length === 0 ? (
+            <p className="py-4 text-text-secondary">No occasions match "{searchFilter}"</p>
+          ) : (
+            <ul className="grid gap-x-8 border-t border-border sm:grid-cols-2">
+              {filteredOccasions.map((occasion) => {
+                const Icon = occasionIcons[occasion.name] ?? Calendar;
+                return <ShortcutRow key={occasion.name} icon={<Icon size={20} />} title={occasion.name}
+                  hint={occasion.examplePrompt} onClick={() => handleNavigate(occasion.examplePrompt)} />;
+              })}
+            </ul>
+          )}
+        </section>
 
-      {/* Shop by Recipient — removed uppercase label above heading */}
-      <section>
-        <h2 className="mb-8 text-center text-lg font-semibold text-text">
-          Shop by Recipient
-        </h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {recipientPresets.map((preset) => (
-            <RecipientCard key={preset.label} preset={preset} onClick={handleNavigate} />
-          ))}
-        </div>
-      </section>
+        <section>
+          <h2 className="mb-2 text-2xl font-bold">By recipient</h2>
+          <ul className="border-t border-border">
+            {recipientPresets.map((preset) => {
+              const Icon = recipientIcons[preset.label] ?? User;
+              return <ShortcutRow key={preset.label} icon={<Icon size={20} />} title={preset.label}
+                hint={`"${preset.promptHint}"`} onClick={() => handleNavigate(preset.promptHint)} />;
+            })}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }

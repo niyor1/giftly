@@ -14,8 +14,8 @@ export default function BackToTop() {
 
   return (
     <button
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-gold text-deep-purple shadow-lg shadow-gold/30 transition-all hover:bg-gold-hover hover:scale-110 active:scale-95"
+      onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
+      className="fixed bottom-4 right-4 sm:bottom-8 sm:right-8 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary-hover text-white shadow-md transition-colors hover:bg-text"
       aria-label="Back to top"
     >
       <ChevronUp size={24} strokeWidth={2.5} />

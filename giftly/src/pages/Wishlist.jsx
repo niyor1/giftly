@@ -2,135 +2,30 @@ import { useState, useCallback, useMemo, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Heart, Share2, Trash2, Plus, X, Search } from "lucide-react";
 import Toast from "../components/Toast";
-import StarRating from "../components/StarRating";
+import GiftCard from "../components/GiftCard";
+import Dialog from "../components/Dialog";
 import { giftIdeas } from "../data/mockData";
 import useWishlist from "../hooks/useWishlist";
-import { parsePriceRange, loadNamedLists, saveNamedLists } from "../utils/helpers.js";
-
-// Re-export for backwards compat with any inline usage
-const loadWishlists = loadNamedLists;
-const saveWishlists = saveNamedLists;
+import { parsePriceRange, sanitizeUrl } from "../utils/helpers";
 
 // ─── Empty state ────────────────────────────────────────────────────
 
 function EmptyState({ onSearch }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-surface py-24 text-center">
-      <div className="rounded-full bg-primary-subtle p-6">
-        <Heart size={48} className="text-primary/40" />
-      </div>
-      <h3 className="mt-6 text-xl font-bold text-text">Your wishlist is empty</h3>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
-        Browse gift ideas and tap the heart icon on any card to save it here.
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-surface px-6 py-20 text-center">
+      <Heart size={36} className="text-accent" aria-hidden="true" />
+      <h2 className="mt-4 text-2xl font-bold text-text">Nothing saved yet</h2>
+      <p className="mx-auto mt-2 max-w-md leading-relaxed text-text-secondary">
+        Tap the heart on any gift to save it here.
       </p>
       <button
         onClick={onSearch}
-        className="mt-8 flex items-center gap-2 rounded-xl bg-primary px-8 py-3 text-base font-bold text-bg shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover"
+        className="mt-6 flex items-center gap-2 rounded-xl bg-primary-hover px-8 py-3 text-base font-bold text-white transition-colors hover:bg-text"
       >
         <Search size={18} />
         Search for gifts
       </button>
     </div>
-  );
-}
-
-// ─── Wishlist item card ─────────────────────────────────────────────
-
-function WishlistItem({ gift, onRemove }) {
-  const [imgError, setImgError] = useState(false);
-
-  if (!gift) return null;
-
-  const [min, max] = parsePriceRange(gift.priceRange);
-  const priceLabel = min !== null && max !== null ? `£${min} – £${max}` : gift.priceRange || 'Price unavailable';
-
-  // Use real thumbnail if available; fall back to imageUrl for mockData items
-  const imageUrl = (gift.thumbnail || gift.imageUrl) && !imgError ? (gift.thumbnail || gift.imageUrl) : null;
-
-  return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all hover:border-primary/40">
-      {/* Image */}
-      <div className="relative aspect-[3/2] overflow-hidden bg-surface-hover">
-        {imageUrl ? (
-          <img
-            src={imageUrl}
-            alt={gift.title}
-            loading="lazy"
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-text-muted/15">
-            <span className="text-4xl">{gift.emoji || "🎁"}</span>
-          </div>
-        )}
-
-        {/* Badge chip */}
-        {gift.badge && (
-          <span
-            className={`absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${
-              gift.badge === "Best Seller"
-                ? "bg-amber/20 text-amber border-amber/30"
-                : gift.badge === "Top Rated"
-                  ? "bg-emerald/20 text-emerald border-emerald/30"
-                  : gift.badge === "Editor's Pick"
-                    ? "bg-violet-500/20 text-violet-400 border-violet-500/30"
-                    : gift.badge === "Trending"
-                      ? "bg-orange-500/20 text-orange-400 border-orange-500/30"
-                      : "bg-sky-500/20 text-sky-400 border-sky-500/30"
-            }`}
-          >
-            {gift.badge}
-          </span>
-        )}
-
-        {/* Remove button */}
-        <button
-          type="button"
-          onClick={() => onRemove(gift.id)}
-          className="absolute right-3 top-3 rounded-full bg-black/40 p-2 text-text-secondary backdrop-blur-sm transition-all hover:bg-red-600/80 hover:text-white group-hover:bg-black/50"
-          aria-label="Remove from wishlist"
-          title="Remove"
-        >
-          <Trash2 size={18} />
-        </button>
-      </div>
-
-      {/* Content */}
-      <div className="flex flex-1 flex-col p-5">
-        <p className="text-xs font-medium uppercase tracking-widest text-text-muted">
-          {gift.category}
-        </p>
-        <h3 className="mt-1.5 text-lg font-bold leading-snug text-text group-hover:text-primary transition-colors">
-          {gift.title || 'Gift Idea'}
-        </h3>
-        <p className="mt-2 line-clamp-2 text-sm text-text-secondary leading-relaxed flex-1">
-          {gift.description}
-        </p>
-
-        {/* Rating */}
-        <div className="mt-4 flex items-center gap-2">
-          <StarRating rating={gift.rating} />
-          <span className="text-sm font-semibold text-text-secondary">{gift.rating}</span>
-          <span className="text-xs text-text-muted">
-            ({(gift.reviewCount?.toLocaleString() ?? 'N/A')} reviews)
-          </span>
-        </div>
-
-        {/* Price + CTA */}
-        <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-          <span className="text-sm font-bold text-accent">{priceLabel}</span>
-          <a
-            href={gift.productLink || gift.affiliateUrl || "#"}
-            rel="noopener noreferrer"
-            target="_blank"
-            className="rounded-lg bg-primary-subtle px-4 py-2 text-sm font-semibold text-primary transition-all hover:bg-primary hover:text-bg"
-          >
-            View Gift
-          </a>
-        </div>
-      </div>
-    </article>
   );
 }
 
@@ -156,12 +51,7 @@ function NameModal({ open, onClose, onSubmit, initialName = "", title }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-black/60"
-        onClick={onClose}
-      />
-      <div className="relative w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl">
+    <Dialog label={title} onClose={onClose}>
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-lg font-bold text-text">{title}</h2>
           <button
@@ -179,6 +69,7 @@ function NameModal({ open, onClose, onSubmit, initialName = "", title }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Dad's Birthday"
+            aria-label="Wishlist name"
             autoFocus
             className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-text placeholder-text-muted focus:border-primary/40 focus:outline-none"
           />
@@ -193,14 +84,13 @@ function NameModal({ open, onClose, onSubmit, initialName = "", title }) {
             <button
               type="submit"
               disabled={!name.trim()}
-              className="rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-bg shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white transition-all hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
             >
               {initialName ? "Save" : "Create"}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -210,14 +100,9 @@ function ConfirmDialog({ open, title, message, onConfirm, onCancel }) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-black/60"
-        onClick={onClose}
-      />
-      <div className="relative w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-2xl text-center">
+    <Dialog label={title} onClose={onCancel}>
         <h2 className="text-lg font-bold text-text">{title}</h2>
-        <p className="mt-3 text-sm text-text-secondary">{message}</p>
+        <p className="mt-3 text-text-secondary">{message}</p>
         <div className="mt-6 flex justify-center gap-3">
           <button
             type="button"
@@ -231,13 +116,12 @@ function ConfirmDialog({ open, title, message, onConfirm, onCancel }) {
             onClick={() => {
               onConfirm();
             }}
-            className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-red-600/20 transition-all hover:bg-red-700"
+            className="rounded-lg bg-red-700 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-red-800"
           >
             Clear all
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -248,21 +132,7 @@ const DEFAULT_LIST_NAME = "My Wishlist";
 export default function Wishlist() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const flatWishlist = useWishlist(); // IDs saved via heart icon on Home
-
-  // Merge flat wishlist IDs into a default list if no named lists exist yet
-  const initialWishlists = useMemo(() => {
-    const stored = loadWishlists();
-    if (stored && Object.keys(stored.lists).length > 0) return stored;
-
-    // No named lists — seed from flat wishlist IDs
-    if (flatWishlist.ids.size === 0) return null;
-    const items = giftIdeas.filter((g) => flatWishlist.ids.has(g.id));
-    return { activeId: "default", lists: { default: { name: DEFAULT_LIST_NAME, items } } };
-  }, [flatWishlist.ids]);
-
-  const [wishlists, setWishlists] = useState(() => initialWishlists);
-  const [activeId, setActiveId] = useState(() => wishlists?.activeId || "default");
+  const { wishlists, setWishlists, activeId, setActiveId, createList, deleteList, removeItem, clearAllItems } = useWishlist();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showConfirmClear, setShowConfirmClear] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
@@ -271,11 +141,24 @@ export default function Wishlist() {
   // Load shared wishlist items from URL params on mount
   // Format: /wishlist?items=1,2,3 → adds those giftIdeas to active list
   useEffect(() => {
-    const itemIds = searchParams.get("items");
-    if (!itemIds) return;
-
-    const ids = itemIds.split(",").map((s) => Number(s.trim())).filter((n) => !Number.isNaN(n));
-    const gifts = ids.map((id) => giftIdeas.find((g) => g.id === id)).filter(Boolean);
+    const itemIds = searchParams.get("items") || "";
+    const ids = itemIds.split(",").filter(Boolean).map(Number);
+    const gifts = giftIdeas.filter(gift => ids.includes(gift.id));
+    // Live products have no catalogue ID. Their shared details travel in the URL fragment.
+    const payload = new URLSearchParams(window.location.hash.slice(1)).get("gifts");
+    if (payload) {
+      try {
+        const shared = JSON.parse(payload);
+        if (Array.isArray(shared)) {
+          for (const item of shared) {
+            if (typeof item?.title !== "string" || typeof item.id !== "string") continue;
+            const productLink = sanitizeUrl(item.productLink);
+            gifts.push({ id: item.id, title: item.title, productLink, price: typeof item.price === "string" ? item.price : null,
+              retailer: typeof item.retailer === "string" ? item.retailer : null });
+          }
+        }
+      } catch { /* An incomplete share link can still contain valid catalogue IDs. */ }
+    }
 
     if (gifts.length === 0) return;
 
@@ -297,86 +180,29 @@ export default function Wishlist() {
     setToastType("success");
 
     // Clean URL — remove items param without triggering another effect run
-    if (window.location.search.includes("items=")) {
-      const url = new URL(window.location);
-      url.searchParams.delete("items");
-      navigate(url.pathname + (url.search ? `?${url.search}` : ""), { replace: true });
-    }
+    navigate("/wishlist", { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Persist to localStorage whenever wishlists change
-  const updateWishlists = useCallback((updater) => {
-    setWishlists((prev) => {
-      const next = typeof updater === "function" ? updater(prev) : updater;
-      saveWishlists(next);
-      return next;
-    });
-  }, []);
+  const handleCreate = (name) => {
+    createList(name);
+    setShowCreateModal(false);
+    setToastMsg(`"${name}" created!`);
+    setToastType("success");
+  };
 
-  // Create a new wishlist
-  const handleCreate = useCallback(
-    (name) => {
-      const id = `list_${Date.now()}`;
-      updateWishlists((prev) => {
-        if (!prev) {
-          return { activeId: id, lists: { [id]: { name, items: [] } } };
-        }
-        return { ...prev, activeId: id, lists: { ...prev.lists, [id]: { name, items: [] } } };
-      });
-      setShowCreateModal(false);
-      setToastMsg(`"${name}" created!`);
-      setToastType("success");
-    },
-    [updateWishlists]
-  );
+  const handleDeleteList = (id) => {
+    deleteList(id);
+    setToastMsg("Wishlist deleted");
+    setToastType("info");
+  };
 
-  // Delete a wishlist (keep at least one)
-  const handleDeleteList = useCallback(
-    (idToDelete) => {
-      updateWishlists((prev) => {
-        if (!prev || Object.keys(prev.lists).length <= 1) return prev;
-        const { [idToDelete]: _removed, ...rest } = prev.lists;
-        const newActive = prev.activeId === idToDelete ? Object.keys(rest)[0] : prev.activeId;
-        return { ...prev, lists: rest, activeId: newActive };
-      });
-      setToastMsg("Wishlist deleted");
-      setToastType("info");
-    },
-    [updateWishlists]
-  );
-
-  // Remove item from current wishlist
-  const handleRemoveItem = useCallback(
-    (giftId) => {
-      updateWishlists((prev) => {
-        if (!prev) return prev;
-        const list = prev.lists[prev.activeId];
-        if (!list) return prev;
-        return {
-          ...prev,
-          lists: {
-            ...prev.lists,
-            [prev.activeId]: { ...list, items: list.items.filter((i) => i.id !== giftId) },
-          },
-        };
-      });
-    },
-    [updateWishlists]
-  );
-
-  // Clear all items from current wishlist
-  const handleClearAll = useCallback(() => {
-    updateWishlists((prev) => {
-      if (!prev) return prev;
-      const list = prev.lists[prev.activeId];
-      if (!list) return prev;
-      return { ...prev, lists: { ...prev.lists, [prev.activeId]: { ...list, items: [] } } };
-    });
+  const handleClearAll = () => {
+    clearAllItems();
     setShowConfirmClear(false);
     setToastMsg("Wishlist cleared");
     setToastType("info");
-  }, [updateWishlists]);
+  };
 
   // Navigate to search (home)
   const handleSearch = useCallback(() => {
@@ -388,16 +214,21 @@ export default function Wishlist() {
     const activeList = wishlists?.lists?.[activeId];
     if (!activeList || !activeList.items.length) return;
 
-    const ids = activeList.items.map((i) => i.id).join(",");
-    const url = `${window.location.origin}${window.location.pathname}?list=${encodeURIComponent(activeId)}&items=${encodeURIComponent(ids)}`;
+    const url = new URL(window.location.pathname, window.location.origin);
+    url.searchParams.set("list", activeId);
+    const catalogue = activeList.items.filter(item => typeof item.id === "number");
+    if (catalogue.length) url.searchParams.set("items", catalogue.map(item => item.id).join(","));
+    const live = activeList.items.filter(item => typeof item.id === "string")
+      .map(({ id, title, productLink, price, retailer }) => ({ id, title, productLink, price, retailer }));
+    if (live.length) url.hash = new URLSearchParams({ gifts: JSON.stringify(live) }).toString();
 
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(url.href);
       setToastMsg("Wishlist link copied!");
       setToastType("info");
     } catch {
       setToastMsg("Could not copy link.");
-      setToastType("success");
+      setToastType("error");
     }
   }, [wishlists, activeId]);
 
@@ -428,21 +259,18 @@ export default function Wishlist() {
   const activeList = wishlists?.lists?.[activeId];
   const listCount = wishlists ? Object.keys(wishlists.lists).length : 0;
 
-  // Show a message when user has flat wishlist items but no named lists yet
-  const showFlatSuggestion = !wishlists && flatWishlist.ids.size > 0;
-
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Header */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-text sm:text-4xl">
-            Your Wishlist
+          <h1 className="text-3xl font-extrabold text-text sm:text-4xl">
+            Your wishlist
           </h1>
           {priceRange && (
-            <p className="mt-2 text-sm text-text-secondary">
-              Estimated total:{" "}
-              <span className="font-semibold text-accent">
+            <p className="mt-2 text-text-secondary">
+              Price range:{" "}
+              <span className="font-semibold text-text">
                 £{priceRange.min} – £{priceRange.max}
               </span>{" "}
               · {activeList?.items.length || 0} item{activeList?.items.length !== 1 ? "s" : ""}
@@ -451,18 +279,17 @@ export default function Wishlist() {
         </div>
 
         <div className="flex w-full sm:w-auto flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <button
+          {activeList && activeList.items.length > 0 && <button
             onClick={handleShare}
-            disabled={!activeList || !activeList.items.length}
             className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-secondary transition-all hover:border-primary/40 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Share2 size={16} />
             Share wishlist
-          </button>
+          </button>}
           {activeList && activeList.items.length > 0 && (
             <button
               onClick={() => setShowConfirmClear(true)}
-              className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-secondary transition-all hover:border-red-500/40 hover:text-red-400"
+              className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-secondary transition-all hover:border-red-500/40 hover:text-red-700"
             >
               <Trash2 size={16} />
               Clear all
@@ -472,15 +299,15 @@ export default function Wishlist() {
       </div>
 
       {/* Wishlist tabs */}
-      {listCount > 0 && (
-        <div className="mb-8 flex items-center gap-2 overflow-x-auto pb-2">
-          {Object.entries(wishlists.lists).map(([id, list]) => (
+      <div className="mb-8 flex items-center gap-2 overflow-x-auto pb-2">
+          {Object.entries(wishlists?.lists ?? {}).map(([id, list]) => (
             <div key={id} className="flex items-center gap-1">
               <button
+                aria-pressed={activeId === id}
                 onClick={() => setActiveId(id)}
                 className={`rounded-lg px-4 py-2 text-sm font-medium transition-all whitespace-nowrap ${
                   activeId === id
-                    ? "bg-primary-subtle text-primary"
+                    ? "bg-primary-subtle text-primary-hover"
                     : "text-text-secondary hover:text-text hover:bg-surface-hover"
                 }`}
               >
@@ -489,7 +316,7 @@ export default function Wishlist() {
               {listCount > 1 && (
                 <button
                   onClick={() => handleDeleteList(id)}
-                  className="rounded p-1 text-text-muted/20 hover:text-red-400 transition-colors"
+                  className="rounded p-1 text-text-muted hover:text-red-700 transition-colors"
                   aria-label={`Delete ${list.name}`}
                   title={`Delete ${list.name}`}
                 >
@@ -505,37 +332,15 @@ export default function Wishlist() {
             <Plus size={16} />
             New list
           </button>
-        </div>
-      )}
+      </div>
 
       {/* Content */}
       {!activeList || !activeList.items.length ? (
-        showFlatSuggestion ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-primary/20 bg-primary-subtle py-24 text-center">
-            <div className="rounded-full bg-primary-subtle p-6">
-              <Heart size={48} className="text-primary/40" />
-            </div>
-            <h3 className="mt-6 text-xl font-bold text-text">
-              You have {flatWishlist.ids.size} saved gift{flatWishlist.ids.size !== 1 ? "s" : ""}
-            </h3>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
-              Create a named wishlist to organize your saved gifts.
-            </p>
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="mt-8 flex items-center gap-2 rounded-xl bg-primary px-8 py-3 text-base font-bold text-bg shadow-lg shadow-primary/20 transition-all hover:bg-primary-hover"
-            >
-              <Plus size={18} />
-              Create your first wishlist
-            </button>
-          </div>
-        ) : (
-          <EmptyState onSearch={handleSearch} />
-        )
+        <EmptyState onSearch={handleSearch} />
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {activeList.items.map((gift) => (
-            <WishlistItem key={gift.id} gift={gift} onRemove={handleRemoveItem} />
+            <GiftCard key={gift.id} gift={gift} isWishlisted onWishlistToggle={() => removeItem(gift.id)} />
           ))}
         </div>
       )}

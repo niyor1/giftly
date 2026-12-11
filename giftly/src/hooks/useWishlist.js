@@ -1,33 +1,10 @@
 import { useState, useCallback, useEffect } from "react";
 
-// ─── Flat ID helpers (backward compat — Home page heart icons) ──────────
+import { loadFlatIds, saveFlatIds, loadNamedLists, saveNamedLists } from "../utils/helpers";
+import { giftIdeas } from "../data/mockData";
 
-function loadFlatIds() {
-  try {
-    const raw = localStorage.getItem("giftly_wishlist_ids");
-    return new Set(raw ? JSON.parse(raw) : []);
-  } catch {
-    return new Set();
-  }
-}
-
-function saveFlatIds(ids) {
-  localStorage.setItem("giftly_wishlist_ids", JSON.stringify([...ids]));
-}
-
-// ─── Named list helpers ──────────────────────────────────────────────
-
-function loadNamedLists() {
-  try {
-    const raw = localStorage.getItem("giftly_wishlists");
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveNamedLists(wishlists) {
-  localStorage.setItem("giftly_wishlists", JSON.stringify(wishlists));
+function productId(gift) {
+  return gift.id ?? gift.productLink ?? JSON.stringify([gift.retailer, gift.title]);
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────
@@ -37,11 +14,28 @@ export default function useWishlists() {
   const [ids, setIds] = useState(loadFlatIds);
 
   // Named wishlists
-  const [wishlists, setWishlists] = useState(() => loadNamedLists());
-  const [activeId, setActiveId] = useState(() => {
+  const [wishlists, setWishlists] = useState(() => {
     const stored = loadNamedLists();
-    return stored?.activeId || "default";
+    if (stored?.lists && Object.keys(stored.lists).length) return stored;
+    const items = giftIdeas.filter((gift) => ids.has(gift.id));
+    return items.length ? { activeId: "default", lists: { default: { name: "My Wishlist", items } } } : null;
   });
+  const activeId = wishlists?.activeId || "default";
+  const setActiveId = (id) => setWishlists(prev => prev?.lists[id] ? { ...prev, activeId: id } : prev);
+
+  const hasProduct = (gift) => Boolean(wishlists?.lists[activeId]?.items.some(item => item.id === productId(gift)));
+
+  const toggleProduct = (gift) => {
+    const id = productId(gift);
+    setWishlists(prev => {
+      const current = prev ?? { activeId: "default", lists: { default: { name: "My Wishlist", items: [] } } };
+      const list = current.lists[current.activeId];
+      const items = list.items.some(item => item.id === id)
+        ? list.items.filter(item => item.id !== id)
+        : [...list.items, { ...gift, id }];
+      return { ...current, lists: { ...current.lists, [current.activeId]: { ...list, items } } };
+    });
+  };
 
   // Persist flat IDs to localStorage whenever they change
   useEffect(() => {
@@ -145,7 +139,7 @@ export default function useWishlists() {
   }, []);
 
   return {
-    ids, wishlists, activeId, setActiveId,
+    ids, wishlists, setWishlists, activeId, setActiveId, hasProduct, toggleProduct,
     toggle, has, clear,
     createList, deleteList, addItem, removeItem, clearAllItems,
   };

@@ -1,0 +1,8 @@
+{
+  "name": "Giftly",
+  "short_name": "Giftly",
+  "start_url": "./",
+  "theme_color": "#7955E9",
+  "background_color": "#F5F3FF",
+  "icons": [{ "src": "brand/giftly-app-icon.svg", "type": "image/svg+xml", "sizes": "any" }]
+}

@@ -86,8 +86,8 @@ describe("useGiftSearch", () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
-  it("truncates queries longer than 200 chars", async () => {
-    const longQuery = "a".repeat(250);
+  it("forwards the full 280-character description and caps longer input", async () => {
+    const longQuery = "a".repeat(281);
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => [],
@@ -100,12 +100,26 @@ describe("useGiftSearch", () => {
     });
 
     expect(result.current.error).toBeNull();
-    expect(global.fetch).toHaveBeenCalled();
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body).query).toBe(longQuery.slice(0, 280));
+  });
+
+  it("keeps the current search loading when a superseded request aborts", async () => {
+    let rejectFirst;
+    global.fetch = vi.fn()
+      .mockImplementationOnce(() => new Promise((_, reject) => { rejectFirst = reject; }))
+      .mockImplementationOnce(() => new Promise(() => {}));
+    const { result } = renderHook(() => useGiftSearch());
+    await act(async () => {
+      result.current.search("first query", 100);
+      result.current.search("second query", 100);
+      rejectFirst(new DOMException("Aborted", "AbortError"));
+    });
+    expect(result.current.loading).toBe(true);
+    expect(result.current.isDone.current).toBe(false);
   });
 
   it("aborts in-flight request on new search", async () => {
-    let resolveFirst;
-    const promise = new Promise((resolve) => { resolveFirst = resolve; });
+    const promise = new Promise(() => {});
 
     global.fetch = vi.fn().mockImplementation(() => promise);
 

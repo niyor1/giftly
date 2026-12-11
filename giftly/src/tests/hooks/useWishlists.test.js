@@ -107,6 +107,22 @@ describe("useWishlists", () => {
     });
   });
 
+  it("saves a live product without a catalogue ID and restores it in the active list", async () => {
+    const gift = { title: "Coffee dripper", retailer: "Example shop", price: "£35" };
+    const first = renderHook(() => useWishlist());
+    await act(async () => first.result.current.toggleProduct(gift));
+    first.unmount();
+
+    const { result } = renderHook(() => useWishlist());
+    expect(result.current.hasProduct(gift)).toBe(true);
+    expect(result.current.wishlists.lists.default.items[0]).toMatchObject(gift);
+    await act(async () => result.current.createList("Birthday"));
+    expect(result.current.hasProduct(gift)).toBe(false);
+    await act(async () => result.current.setActiveId("default"));
+    await act(async () => result.current.toggleProduct(gift));
+    expect(result.current.wishlists.lists.default.items).toEqual([]);
+  });
+
   describe("named lists CRUD", () => {
     it("creates a new named list", async () => {
       const { result } = renderHook(() => useWishlist());

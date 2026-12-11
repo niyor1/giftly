@@ -1,123 +1,40 @@
-import { useState, useCallback } from "react";
-import { Heart } from "lucide-react";
+import { useState } from "react";
+import { Heart, ArrowUpRight } from "lucide-react";
 import StarRating from "./StarRating";
+import Logo from "./Logo";
+import { sanitizeUrl } from "../utils/helpers";
 
-// ─── Badge color map ────────────────────────────────────────────────
-
-const badgeStyles = {
-  "Best Seller": "bg-amber/20 text-amber border-amber/30",
-  "Top Rated": "bg-emerald/20 text-emerald border-emerald/30",
-  "Editor's Pick": "bg-violet-500/20 text-violet-400 border-violet-500/30",
-  "Trending": "bg-orange-500/20 text-orange-400 border-orange-500/30",
-  "New": "bg-sky-500/20 text-sky-400 border-sky-500/30",
-};
-
-// ─── Main component ─────────────────────────────────────────────────
-
-export default function GiftCard({ gift, onWishlistToggle, isWishlisted }) {
-  const [imgLoaded, setImgLoaded] = useState(false);
-  const [imgError, setImgError] = useState(false);
-
-  const handleImageLoad = useCallback(() => setImgLoaded(true), []);
-  const handleImageError = useCallback(() => setImgError(true), []);
-
+export default function GiftCard({ gift, isWishlisted, onWishlistToggle }) {
+  const [failedImage, setFailedImage] = useState(null);
   if (!gift) return null;
-
-  // Use the real thumbnail from SerpApi; fall back to null so we show the placeholder
-  const imageUrl = gift.thumbnail && !imgError ? gift.thumbnail : null;
-
+  const image = gift.thumbnail || gift.imageUrl;
+  const link = sanitizeUrl(gift.productLink || gift.affiliateUrl);
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all hover:border-primary/40">
-      {/* Image */}
-      <div className="relative aspect-[3/2] overflow-hidden bg-surface-hover">
-        {!imgLoaded && !imgError && (
-          <div className="absolute inset-0 animate-pulse bg-surface-hover" />
-        )}
-        {imageUrl ? (
-          <img
-            src={imageUrl}
-            alt={gift.title}
-            loading="lazy"
-            onLoad={handleImageLoad}
-            onError={(e) => {
-              handleImageError();
-              e.target.src = "https://placehold.co/400x400/1a0533/d4734e?text=Gift+Idea";
-            }}
-            className={`h-full w-full object-cover ${
-              imgLoaded ? "opacity-100" : "opacity-0"
-            }`}
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-text-muted/15">
-            <span className="text-4xl">{gift.emoji || "🎁"}</span>
-          </div>
-        )}
-
-        {/* Badge chip */}
-        {gift.badge && (
-          <span
-            className={`absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${
-              badgeStyles[gift.badge] || "bg-white/20 text-white border-white/30"
-            }`}
-          >
-            {gift.badge}
-          </span>
-        )}
-
-        {/* Wishlist heart */}
-        <button
-          type="button"
-          onClick={() => onWishlistToggle?.(gift.id)}
-          className="absolute right-3 top-3 rounded-full bg-black/40 p-2 text-text-secondary backdrop-blur-sm transition-all hover:bg-black/60 group-hover:bg-black/50"
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface">
+      <div className="relative grid aspect-[3/2] place-items-center overflow-hidden bg-input">
+        {image && image !== failedImage ? (
+          <img src={image} alt={gift.title} loading="lazy" onError={() => setFailedImage(image)} className="h-full w-full object-contain" />
+        ) : <Logo symbol alt="" className="w-14" />}
+        {gift.badge && <span className="absolute left-3 top-3 rounded-lg bg-surface px-2 py-1 text-sm font-semibold text-primary-hover">{gift.badge}</span>}
+        <button type="button" onClick={onWishlistToggle} aria-pressed={isWishlisted}
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-        >
-          <Heart size={18} className={isWishlisted ? "fill-primary text-primary" : ""} />
+          className="absolute right-3 top-3 grid size-10 place-items-center rounded-full border border-border bg-white text-accent transition-colors hover:bg-accent-subtle">
+          <Heart size={18} fill={isWishlisted ? "currentColor" : "none"} />
         </button>
       </div>
-
-      {/* Content */}
-      <div className="flex flex-1 flex-col p-5">
-        <p className="text-xs font-medium uppercase tracking-widest text-text-muted">
-          {gift.category}
-        </p>
-        <h3 className="mt-1.5 text-lg font-bold leading-snug text-text group-hover:text-primary transition-colors">
-          {gift.title || 'Gift Idea'}
-        </h3>
-        <p className="mt-2 line-clamp-2 text-sm text-text-secondary leading-relaxed flex-1">
-          {gift.description}
-        </p>
-
-        {/* Rating */}
-        <div className="mt-4 flex items-center gap-2">
-          <StarRating rating={gift.rating} />
-          <span className="text-sm font-semibold text-text-secondary">{gift.rating}</span>
-          <span className="text-xs text-text-muted">
-            ({(gift.reviewCount?.toLocaleString() ?? 'N/A')} reviews)
-          </span>
-        </div>
-
-        {/* Price + CTA */}
-        <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-          {gift.price ? (
-            <>
-              <span className="text-sm font-bold text-accent">{gift.price}</span>
-              {gift.retailer && (
-                <span className="ml-2 text-xs text-text-muted">From {gift.retailer}</span>
-              )}
-            </>
-          ) : gift.priceRange ? (
-            <span className="text-sm font-bold text-accent">{gift.priceRange}</span>
-          ) : (
-            <span className="text-sm font-bold text-accent">Price unavailable</span>
-          )}
-          <a
-            href={gift.productLink || gift.affiliateUrl || "#"}
-            rel="noopener noreferrer"
-            target="_blank"
-            className="rounded-lg bg-primary-subtle px-4 py-2 text-sm font-semibold text-primary transition-all hover:bg-primary hover:text-bg"
-          >
-            Buy Now
-          </a>
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        {(gift.retailer || gift.category) && <p className="text-sm font-semibold text-text-muted">{[gift.retailer, gift.category].filter(Boolean).join(" · ")}</p>}
+        <h3 className="text-xl font-bold leading-snug">{gift.title}</h3>
+        {gift.description && <p className="leading-relaxed text-text-secondary">{gift.description}</p>}
+        {gift.reason && <p className="leading-relaxed text-text-secondary"><span className="font-semibold text-text">Why it fits: </span>{gift.reason}</p>}
+        {gift.rating != null && <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
+          <StarRating rating={gift.rating} />{gift.rating}{gift.reviewCount != null && ` (${gift.reviewCount.toLocaleString()} reviews)`}
+        </div>}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <strong className="text-lg">{gift.price || gift.priceRange || "Price unavailable"}</strong>
+          {link !== "#" && <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-primary-subtle px-3 py-2 font-semibold text-primary-hover hover:underline">
+            View gift <ArrowUpRight size={15} />
+          </a>}
         </div>
       </div>
     </article>

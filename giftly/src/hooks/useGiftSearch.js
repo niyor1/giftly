@@ -23,7 +23,7 @@ export default function useGiftSearch() {
         setError("Please enter a more detailed description (at least 3 characters).");
         return;
       }
-      const safeQuery = query.trim().length > 200 ? query.trim().slice(0, 200) : query.trim();
+      const safeQuery = query.trim().slice(0, 280);
 
       // Cancel any in-flight request
       if (abortRef.current) abortRef.current.abort();
@@ -51,15 +51,14 @@ export default function useGiftSearch() {
         if (!res.ok) throw new Error(`API returned ${res.status}: ${res.statusText}`);
 
         const products = await res.json();
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(products)) throw new Error("Invalid recommendation response");
         setResults(products);
         isDoneRef.current = true;
         setLoading(false);
       } catch (err) {
-        if (err.name === "AbortError") {
-          setError(null);
-        } else {
-          setError("Cannot connect to the gift recommendation service. Please try again later.");
-        }
+        if (controller.signal.aborted || err.name === "AbortError") return;
+        setError("Cannot connect to the gift recommendation service. Please try again later.");
         isDoneRef.current = true;
         setLoading(false);
       }
