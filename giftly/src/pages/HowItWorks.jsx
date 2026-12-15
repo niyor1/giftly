@@ -1,8 +1,11 @@
 import { useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { searchParams } from "../utils/search";
 import { ChevronDown, Search, Gift } from "lucide-react";
 
 // ─── Step data ──────────────────────────────────────────────────────
+
+const example = "My dad makes coffee every morning and loves camping";
 
 const steps = [
   {
@@ -58,7 +61,7 @@ const faqs = [
   {
     question: "Can I set a budget?",
     answer:
-      "Yes. Use the budget slider on the home page, or narrow it on the results page. You can also write it into your description, for example \"my sister, 28, loves yoga, about £60\".",
+      "Yes. Pick a suggested amount or enter up to £500. Choose No limit to see all prices. You can also filter the gifts after searching.",
   },
   {
     question: "How do I get the best results?",
@@ -121,9 +124,14 @@ export default function HowItWorks() {
 
       <section className="max-w-2xl">
         <h1 className="text-4xl font-extrabold sm:text-5xl">How Giftly works</h1>
-        <p className="mt-4 text-lg leading-relaxed text-text-secondary">
-          Describe the person you're buying for and set a budget. Giftly suggests ideas and finds real products from UK shops to match.
-        </p>
+        <div className="mt-6 rounded-2xl border border-secondary bg-primary-subtle p-5 sm:p-6">
+          <h2 className="font-bold text-primary-hover">Example search</h2>
+          <blockquote className="mt-2 font-display text-xl font-bold">“{example}.”</blockquote>
+          <p className="mt-3 text-text-secondary">With a £30 budget, one idea is a portable coffee dripper. He can make his usual brew at the campsite without electricity.</p>
+          <Link to={`/results?${searchParams(example, 30)}`} className="action-primary mt-4 px-5">
+            <Search size={17} />Try this search
+          </Link>
+        </div>
       </section>
 
       {/* ── Steps (a real sequence, so they keep their numbers) ── */}

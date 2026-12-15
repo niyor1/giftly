@@ -180,62 +180,52 @@ export const occasions = [
   {
     name: "Birthday",
     emoji: "🎂",
-    examplePrompt:
-      "Find unique birthday gifts for a 30-year-old who loves hiking and coffee.",
+    hint: "From milestone birthdays to small surprises for a friend.",
   },
   {
     name: "Anniversary",
     emoji: "💍",
-    examplePrompt:
-      "What are some meaningful anniversary gift ideas for our 10th?",
+    hint: "A reminder of a place, a date or a memory you share.",
   },
   {
     name: "Christmas",
     emoji: "🎄",
-    examplePrompt:
-      "Best Christmas gifts for teenagers who love gaming and tech.",
+    hint: "Stocking fillers, Secret Santa and gifts for the whole family.",
   },
   {
     name: "Valentine's Day",
     emoji: "❤️",
-    examplePrompt:
-      "Romantic but not cliché Valentine's Day gift ideas for my partner.",
+    hint: "Something personal for a night in or a day out together.",
   },
   {
     name: "Mother's Day",
     emoji: "🌸",
-    examplePrompt:
-      "Thoughtful Mother's Day gifts for a mom who has everything.",
+    hint: "A little time for herself or a treat to share with you.",
   },
   {
     name: "Father's Day",
     emoji: "👔",
-    examplePrompt:
-      "Cool Father's Day gifts for a dad who enjoys woodworking.",
+    hint: "For a favourite hobby or a new one to try together.",
   },
   {
     name: "Wedding",
     emoji: "💒",
-    examplePrompt:
-      "Unique wedding gift ideas for couples who already live together.",
+    hint: "Something for the couple to enjoy together.",
   },
   {
     name: "Graduation",
     emoji: "🎓",
-    examplePrompt:
-      "Inspirational graduation gifts for a college friend heading into the workforce.",
+    hint: "Celebrate the achievement or help them get started in a new job.",
   },
   {
     name: "Housewarming",
     emoji: "🏡",
-    examplePrompt:
-      "Practical yet fun housewarming gifts for first-time homeowners.",
+    hint: "Practical touches for a new home.",
   },
   {
     name: "Memorial / Sympathy",
     emoji: "🕊️",
-    examplePrompt:
-      "Tribute gift ideas to honor someone who loved gardening and nature.",
+    hint: "A quiet way to show you’re thinking of someone.",
   },
 ];
 
@@ -245,41 +235,49 @@ export const recipientPresets = [
   {
     label: "Partner / Spouse",
     emoji: "💑",
+    recipient: "my partner",
     promptHint: "gifts for my wife who loves yoga and cooking",
   },
   {
     label: "Parent",
     emoji: "👨‍👩‍👧",
+    recipient: "my parent",
     promptHint: "birthday present for my dad who collects vintage books",
   },
   {
     label: "Child",
     emoji: "🧒",
+    recipient: "my child",
     promptHint: "fun educational gifts for a 10-year-old who loves dinosaurs",
   },
   {
     label: "Friend",
     emoji: "🤝",
-    promptHint: "secret santa gift for my friend who is a foodie and traveler",
+    recipient: "my friend",
+    promptHint: "secret santa gift for my friend who is a foodie and traveller",
   },
   {
     label: "Coworker / Boss",
     emoji: "💼",
+    recipient: "my colleague",
     promptHint: "professional yet thoughtful retirement gift for my manager",
   },
   {
     label: "Grandparent",
     emoji: "👴",
+    recipient: "my grandparent",
     promptHint: "comfortable and practical gifts for grandparents celebrating 50 years",
   },
   {
     label: "Teenager",
     emoji: "🎧",
+    recipient: "a teenager",
     promptHint: "trendy tech accessories for my teenage nephew who loves music",
   },
   {
     label: "Pet Lover",
     emoji: "🐾",
+    recipient: "a pet lover",
     promptHint: "creative gifts for my friend who has two cats and a dog",
   },
 ];

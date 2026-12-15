@@ -1,4 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
+import { rememberSearch } from "../utils/recent";
+import { QUERY_LIMIT } from "../utils/search";
 
 const API_URL = "/api/recommendations";
 
@@ -13,29 +15,27 @@ export default function useGiftSearch() {
 
   const search = useCallback(
     async (query, budget) => {
+      abortRef.current?.abort();
       if (!query.trim()) {
+        setLoading(false);
         setError("Please enter a search query.");
         return;
       }
 
       // Validate input length to reduce prompt injection surface
       if (query.trim().length < 3) {
+        setLoading(false);
         setError("Please enter a more detailed description (at least 3 characters).");
         return;
       }
-      const safeQuery = query.trim().slice(0, 280);
-
-      // Cancel any in-flight request
-      if (abortRef.current) abortRef.current.abort();
+      const safeQuery = query.trim().slice(0, QUERY_LIMIT);
 
       setLoading(true);
       isDoneRef.current = false;
       setError(null);
       setResults([]);
 
-      const safeBudget = budget ?? 500;
-      const budgetRange =
-        safeBudget < 500 ? `£0 – £${safeBudget}` : "No strict budget";
+      const budgetRange = budget == null ? "No strict budget" : `£0 – £${budget}`;
 
       const controller = new AbortController();
       abortRef.current = controller;
@@ -53,6 +53,7 @@ export default function useGiftSearch() {
         const products = await res.json();
         if (controller.signal.aborted) return;
         if (!Array.isArray(products)) throw new Error("Invalid recommendation response");
+        rememberSearch(safeQuery, budget);
         setResults(products);
         isDoneRef.current = true;
         setLoading(false);

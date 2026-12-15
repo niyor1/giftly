@@ -2,17 +2,26 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { hasShoppingKey, searchShopping } from "../lib/shopping.js";
 import { extractJSON } from "../src/utils/helpers.js";
 
-const SYSTEM_PROMPT =
-  "You are a gift recommendation expert. Respond with ONLY a valid JSON array. " +
-  "No markdown, no backticks, no explanation. Just raw JSON. Avoid generic " +
-  "suggestions. Always stay within budget.\n\n" +
-  "Do NOT suggest specific brand names or specific products. Instead suggest broad gift categories and ideas. For example:\n" +
-  "- Instead of 'MEATER Plus Wireless Smart Meat Thermometer' say 'Smart Meat Thermometer'\n" +
-  "- Instead of 'Leatherman Wave+ Multi-Tool' say 'Multi-Tool Set'\n" +
-  "- Instead of 'Ember Temperature Control Smart Mug 2' say 'Temperature Control Smart Mug'\n\n" +
-  "The ideaTitle should be a generic product type, not a brand or model name.\n" +
-  "The searchQuery should be a short generic Google Shopping search term with no brand names.\n" +
-  "Keep descriptions and reasons personalised to the recipient but keep product names generic.";
+const SYSTEM_PROMPT = `Suggest one specific type of gift that suits the recipient and budget.
+Use UK English and avoid brand names or model numbers. Return only a JSON array with one object:
+- ideaTitle: a product type such as "Coffee dripper".
+- searchQuery: a short Google Shopping phrase for that type of gift.
+- reason: one sentence of up to 18 words connecting the gift to the recipient's interests.
+- variants: up to three objects with a keyword and reason. Use a likely product title keyword such as "portable"
+  and explain why that feature suits the recipient in up to 18 words.
+Use only the recipient details given. Avoid claims about prices, retailers or unverified product features.`;
+
+function reasonFor(idea, title) {
+  const words = text => String(text).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const titleWords = words(title);
+  const match = Array.isArray(idea.variants) && idea.variants.find(variant =>
+    typeof variant?.keyword === "string" && variant.keyword.trim() &&
+    typeof variant.reason === "string" && variant.reason.trim() &&
+    words(variant.keyword).length > 0 && words(variant.keyword).every(word => titleWords.includes(word))
+  );
+  const reason = match?.reason || idea.reason;
+  return typeof reason === "string" ? reason.trim().slice(0, 200) : "";
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -30,8 +39,7 @@ export default async function handler(req, res) {
     return res.json([]);
   }
 
-  const userMessage = `Generate exactly 1 gift idea for: ${query}. Budget: ${budgetRange}. The idea should be a specific product (not a broad category). Return a JSON array where each object has exactly these fields: ideaTitle, description, reason, emoji, category, searchQuery. The searchQuery field must be a short, specific Google Shopping search term for finding real products.`;
-
+  const userMessage = JSON.stringify({ query, budgetRange });
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({ model: "gemini-3.6-flash" });
 
@@ -41,5 +49,8 @@ export default async function handler(req, res) {
   if (typeof searchQuery !== "string" || !searchQuery.trim()) return res.json([]);
 
   const products = await searchShopping(searchQuery, { limit: 10 });
-  return res.json(products);
+  return res.json(products.map(product => {
+    const reason = reasonFor(idea, product.title);
+    return reason ? { ...product, reason } : product;
+  }));
 }

@@ -23,7 +23,7 @@ export default function CookieBanner() {
 
   return (
     <aside aria-label="Storage and affiliate disclosure" className="disclosure">
-      <p>We save wishlists on this device. Giftly may earn a commission from purchases through our links at no extra cost to you.</p>
+      <p>Wishlists stay on this device. Recent searches and gifts stay in this tab. Giftly may earn a commission from purchases through our links at no extra cost to you.</p>
       <button type="button" onClick={dismiss} aria-label="Dismiss disclosure"><X size={18} /></button>
     </aside>
   );

@@ -9,7 +9,7 @@
 - Filter by budget, sort by price and open a product at the retailer.
 - Save gifts to named wishlists, copy a share link or open a draft in your email app.
 
-Wishlists stay in this browser's local storage. Anyone with a shared wishlist link can see the gifts in it. Giftly may earn a commission from some links at no extra cost to you. Prices and availability can change.
+Wishlists stay in this browser's local storage. Recent activity keeps up to five searches and six opened products in the current tab. Use **Clear history** on the home page to remove them. Anyone with a shared wishlist link can see the gifts in it. Giftly may earn a commission from some links at no extra cost to you. Prices and availability can change.
 
 ## Local development
 
@@ -70,7 +70,7 @@ The app uses React 19, React Router 7, Tailwind CSS 4 and Vite 8.
 
 ### `POST /api/recommendations`
 
-Send a JSON body with a recipient description and a budget string. The UI sends `"No strict budget"` at the £500 slider limit.
+Send a JSON body with a recipient description and a budget string. The UI treats £500 as a cap and sends `"No strict budget"` only for uncapped searches. Recommendations may include a short `reason` for the gift.
 
 ```json
 { "query": "My dad loves making coffee", "budgetRange": "£0 – £50" }

@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Heart, Share2, Trash2, Plus, X, Search } from "lucide-react";
+import { Heart, Share2, Trash2, Ellipsis, Plus, X, Search } from "lucide-react";
+import ActionMenu from "../components/ActionMenu";
 import Toast from "../components/Toast";
 import GiftCard from "../components/GiftCard";
 import Dialog from "../components/Dialog";
@@ -96,7 +97,7 @@ function NameModal({ open, onClose, onSubmit, initialName = "", title }) {
 
 // ─── Confirm dialog ─────────────────────────────────────────────────
 
-function ConfirmDialog({ open, title, message, onConfirm, onCancel }) {
+function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, onCancel }) {
   if (!open) return null;
 
   return (
@@ -118,7 +119,7 @@ function ConfirmDialog({ open, title, message, onConfirm, onCancel }) {
             }}
             className="rounded-lg bg-red-700 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-red-800"
           >
-            Clear all
+            {confirmLabel}
           </button>
         </div>
     </Dialog>
@@ -134,7 +135,7 @@ export default function Wishlist() {
   const [searchParams] = useSearchParams();
   const { wishlists, setWishlists, activeId, setActiveId, createList, deleteList, removeItem, clearAllItems } = useWishlist();
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [showConfirmClear, setShowConfirmClear] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
   const [toastMsg, setToastMsg] = useState("");
   const [toastType, setToastType] = useState("success");
 
@@ -193,13 +194,14 @@ export default function Wishlist() {
 
   const handleDeleteList = (id) => {
     deleteList(id);
+    setConfirmation(null);
     setToastMsg("Wishlist deleted");
     setToastType("info");
   };
 
   const handleClearAll = () => {
     clearAllItems();
-    setShowConfirmClear(false);
+    setConfirmation(null);
     setToastMsg("Wishlist cleared");
     setToastType("info");
   };
@@ -278,22 +280,23 @@ export default function Wishlist() {
           )}
         </div>
 
-        <div className="flex w-full sm:w-auto flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          {activeList && activeList.items.length > 0 && <button
-            onClick={handleShare}
-            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-secondary transition-all hover:border-primary/40 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Share2 size={16} />
-            Share wishlist
-          </button>}
-          {activeList && activeList.items.length > 0 && (
-            <button
-              onClick={() => setShowConfirmClear(true)}
-              className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-secondary transition-all hover:border-red-500/40 hover:text-red-700"
-            >
-              <Trash2 size={16} />
-              Clear all
+        <div className="flex items-center justify-end gap-2">
+          {activeList?.items.length > 0 && (
+            <button onClick={handleShare} className="mr-auto flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-4 font-semibold hover:bg-primary-subtle">
+              <Share2 size={16} />Share wishlist
             </button>
+          )}
+          {(activeList?.items.length > 0 || listCount > 1) && (
+            <ActionMenu label="List options" trigger={<Ellipsis size={22} />}>
+              {activeList.items.length > 0 && (
+                <button onClick={() => setConfirmation("clear")}><Trash2 size={16} />Clear all</button>
+              )}
+              {listCount > 1 && (
+                <button onClick={() => setConfirmation("delete")} className="text-red-700">
+                  <Trash2 size={16} />Delete list
+                </button>
+              )}
+            </ActionMenu>
           )}
         </div>
       </div>
@@ -313,16 +316,6 @@ export default function Wishlist() {
               >
                 {list.name}
               </button>
-              {listCount > 1 && (
-                <button
-                  onClick={() => handleDeleteList(id)}
-                  className="rounded p-1 text-text-muted hover:text-red-700 transition-colors"
-                  aria-label={`Delete ${list.name}`}
-                  title={`Delete ${list.name}`}
-                >
-                  <X size={14} />
-                </button>
-              )}
             </div>
           ))}
           <button
@@ -353,13 +346,15 @@ export default function Wishlist() {
         title="Create new wishlist"
       />
 
-      {/* Confirm clear dialog */}
       <ConfirmDialog
-        open={showConfirmClear}
-        title="Clear this wishlist?"
-        message={`This will remove all ${activeList?.items.length || 0} items from "${activeList?.name}".`}
-        onConfirm={handleClearAll}
-        onCancel={() => setShowConfirmClear(false)}
+        open={Boolean(confirmation)}
+        title={confirmation === "delete" ? "Delete this wishlist?" : "Clear this wishlist?"}
+        message={confirmation === "delete"
+          ? `This will delete “${activeList?.name}” and its saved gifts.`
+          : `This will remove all gifts from “${activeList?.name}”.`}
+        confirmLabel={confirmation === "delete" ? "Delete list" : "Clear all"}
+        onConfirm={confirmation === "delete" ? () => handleDeleteList(activeId) : handleClearAll}
+        onCancel={() => setConfirmation(null)}
       />
 
       {/* Toast */}

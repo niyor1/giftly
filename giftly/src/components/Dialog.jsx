@@ -5,7 +5,7 @@ export default function Dialog({ label, onClose, children, className = "" }) {
   useEffect(() => {
     const element = dialog.current;
     element.showModal();
-    element.querySelector("input:not([type=range]):not([type=checkbox])")?.focus();
+    element.querySelector("textarea, input:not([type=number]):not([type=checkbox])")?.focus();
     return () => element.close();
   }, []);
   return (

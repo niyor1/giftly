@@ -1,16 +1,8 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import {
-  Search,
-  Filter,
-  X,
-  RefreshCw,
-  Share2,
-  Mail,
-  ChevronDown,
-  Gift,
-} from "lucide-react";
-import Dialog from "../components/Dialog";
+import { Search, RefreshCw, Share2, Mail, ChevronDown, Link2, SlidersHorizontal } from "lucide-react";
+import ActionMenu from "../components/ActionMenu";
+import GiftFilters from "../components/GiftFilters";
 import GiftCard from "../components/GiftCard";
 import Logo from "../components/Logo";
 import useWishlist from "../hooks/useWishlist";
@@ -18,33 +10,13 @@ import Toast from "../components/Toast";
 import EmailModal from "../components/EmailModal";
 import useGiftSearch from "../hooks/useGiftSearch";
 import { parsePriceForSort } from "../utils/helpers";
-
-// ─── Data constants ────────────────────────────────────────────────
-
-const allCategories = [
-  "Art & Decor",
-  "Home & Living",
-  "Gardening",
-  "Personalized Gifts",
-  "Food & Drink",
-  "Accessories",
-  "Wellness",
-  "Toys & Games",
-  "Kitchen & Dining",
-  "Electronics",
-  "Beauty & Fragrance",
-];
-
-const occasionKeys = [
-  "anniversary", "housewarming", "memorial", "graduation", "father's-day",
-  "birthday", "christmas", "valentines-day", "mothers-day",
-];
+import { formatBudget, readBudget, searchParams, QUERY_LIMIT } from "../utils/search";
 
 // ─── Skeleton loading grid ─────────────────────────────────────────
 
 function LoadingSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
@@ -116,123 +88,12 @@ function ErrorState({ message, onRetry }) {
   );
 }
 
-// ─── Sidebar component ─────────────────────────────────────────────
+const sortLabels = { relevance: "Sort", "price-low": "Price ↑", "price-high": "Price ↓", rating: "Rating" };
 
-function ResultsSidebar({
-  budget,
-  onBudgetChange,
-  categories,
-  onCategoryToggle,
-  occasion,
-  onOccasionChange,
-  onClearFilters,
-  hasActiveFilters,
-  availableCategories,
-  availableOccasions,
-}) {
-  return (
-    <aside className="w-full space-y-6 lg:w-60 lg:rounded-2xl lg:border lg:border-border lg:bg-surface lg:p-5">
-      {/* Budget */}
-      <div>
-        <h2 className="mb-3 text-lg font-bold">Max budget</h2>
-        <div className="space-y-3">
-          <input
-            aria-label="Maximum budget in pounds"
-            type="range"
-            min={0}
-            max={500}
-            step={5}
-            value={budget}
-            onChange={(e) => onBudgetChange(Number(e.target.value))}
-            className="w-full accent-primary cursor-pointer"
-          />
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-text-muted">£0</span>
-            <span className="font-bold text-primary-hover">£{budget}</span>
-            <span className="text-text-muted">£500</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Show filters that the product data supports. */}
-      {availableCategories.size > 0 && <div>
-        <h2 className="mb-3 text-lg font-bold">Category</h2>
-        <div className="space-y-2.5">
-          {allCategories.filter(cat => availableCategories.has(cat)).map((cat) => (
-            <label key={cat} className="flex cursor-pointer items-center gap-2.5 group">
-              <input
-                type="checkbox"
-                checked={categories.includes(cat)}
-                onChange={() => onCategoryToggle(cat)}
-                className="h-4 w-4 rounded border-border bg-surface text-primary accent-primary focus:ring-primary/30 cursor-pointer"
-              />
-              <span className="text-text-secondary group-hover:text-text transition-colors">
-                {cat}
-              </span>
-            </label>
-          ))}
-        </div>
-      </div>}
-
-      {availableOccasions.size > 0 && <div>
-        <h2 className="mb-3 text-lg font-bold">Occasion</h2>
-        <select
-          aria-label="Occasion"
-          value={occasion}
-          onChange={(e) => onOccasionChange(e.target.value)}
-          className="w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-base text-text focus:border-primary-hover focus:outline-none cursor-pointer"
-        >
-          <option value="" className="text-text-muted">All occasions</option>
-          {occasionKeys.filter((key) => availableOccasions.has(key)).map((key) => (
-            <option key={key} value={key} className="text-text">
-              {key.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase())}
-            </option>
-          ))}
-        </select>
-      </div>}
-
-      {/* Clear filters */}
-      {hasActiveFilters && (
-        <button
-          onClick={onClearFilters}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-border py-2.5 text-sm font-medium text-primary-hover transition-all hover:bg-primary-subtle"
-        >
-          <X size={14} />
-          Clear filters
-        </button>
-      )}
-    </aside>
-  );
-}
-
-// ─── Page ──────────────────────────────────────────────────────────
-
-export default function Results() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialQuery = searchParams.get("q") || "";
-  const urlBudget = searchParams.get("budget") ?? "500";
-  const amount = Number(urlBudget);
-  const submittedBudget = Number.isFinite(amount) && amount >= 0 ? Math.min(amount, 500) : 500;
-
-  const wishlist = useWishlist();
-  const { results: aiResults, loading: aiLoading, error: aiError, search } = useGiftSearch();
-
-  // State
-  const [query, setQuery] = useState(initialQuery);
-  const [budget, setBudget] = useState(submittedBudget);
-  const [categories, setCategories] = useState([]);
-  const [occasion, setOccasion] = useState("");
-  const [sortBy, setSortBy] = useState("relevance");
-  const [showSidebarMobile, setShowSidebarMobile] = useState(false);
-  const [emailOpen, setEmailOpen] = useState(false);
-  const [toastMsg, setToastMsg] = useState("");
-  const [toastType, setToastType] = useState("success");
-
-  const availableCategories = new Set(aiResults.map(item => item.category).filter(Boolean));
-  const availableOccasions = new Set(aiResults.map(item => item.occasion).filter(Boolean));
-  const products = aiResults.filter(item => {
+function filterProducts(results, { budget, categories, occasion }, sortBy) {
+  const products = results.filter(item => {
     const price = parsePriceForSort(item.price);
-    return (budget === 500 || price === null || price <= budget)
+    return (budget == null || (price != null && price <= budget))
       && (!categories.length || categories.includes(item.category))
       && (!occasion || item.occasion === occasion);
   });
@@ -244,236 +105,137 @@ export default function Results() {
       return sortBy === "price-low" ? left - right : right - left;
     });
   } else if (sortBy === "rating") products.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+  return products;
+}
 
-  // Fetch the submitted search. Moving the filter slider only filters the current list.
+export default function Results() {
+  const [params] = useSearchParams();
+  const initialQuery = params.get("q")?.trim().slice(0, QUERY_LIMIT) || "";
+  const submittedBudget = readBudget(params.get("budget"));
+  return <GiftResults key={params.toString()} initialQuery={initialQuery} submittedBudget={submittedBudget} />;
+}
+
+function GiftResults({ initialQuery, submittedBudget }) {
+  const [, setParams] = useSearchParams();
+  const wishlist = useWishlist();
+  const { results, loading, error, search } = useGiftSearch();
+  const [query, setQuery] = useState(initialQuery);
+  const [filters, setFilters] = useState({ budget: submittedBudget, categories: [], occasion: "" });
+  const [sortBy, setSortBy] = useState("relevance");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  // Applying filters narrows the current results without another API call.
   useEffect(() => {
-    setCategories([]);
-    setOccasion("");
-    setSortBy("relevance");
-    setQuery(initialQuery);
-    setBudget(submittedBudget);
-    if (initialQuery.trim()) search(initialQuery, submittedBudget);
+    if (initialQuery) search(initialQuery, submittedBudget);
   }, [initialQuery, submittedBudget, search]);
 
-  const handleSearch = () => {
-    if (!query.trim()) return;
-    if (query === initialQuery && budget === submittedBudget) search(query, budget);
-    else setSearchParams({ q: query, budget: String(budget) });
+  const products = filterProducts(results, filters, sortBy);
+  const { budget, categories, occasion } = filters;
+  const hasFilters = categories.length > 0 || Boolean(occasion);
+  const shareUrl = new URL(`/results?${searchParams(initialQuery, budget)}`, window.location.origin);
+
+  const handleSearch = event => {
+    event.preventDefault();
+    if (!query.trim() || loading) return;
+    if (query.trim() === initialQuery && budget === submittedBudget) search(query, budget);
+    else setParams(searchParams(query, budget));
   };
 
-  // Share results
-  const handleShare = useCallback(async () => {
+  const handleShare = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      setToastMsg("Link copied to clipboard!");
-      setToastType("info");
+      await navigator.clipboard.writeText(shareUrl.href);
+      setToast({ message: "Search link copied!", type: "info" });
     } catch {
-      setToastMsg("Could not copy link.");
-      setToastType("error");
+      setToast({ message: "Could not copy link.", type: "error" });
     }
-  }, []);
+  };
 
-  const handleEmailSubmit = (email) => {
+  const handleEmailSubmit = email => {
     const lines = products.map(gift => [gift.title, gift.price, gift.productLink].filter(Boolean).join(" · "));
     const subject = encodeURIComponent(`Giftly ideas for ${initialQuery}`);
-    const body = encodeURIComponent([...lines, "", window.location.href].join("\n"));
+    const body = encodeURIComponent([...lines, "", shareUrl.href].join("\n"));
     window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
     setEmailOpen(false);
   };
 
-  // Filter management
-  const toggleCategory = useCallback((cat) => {
-    setCategories((prev) =>
-      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat],
-    );
-  }, []);
-
-  const clearFilters = useCallback(() => {
-    setBudget(500);
-    setCategories([]);
-    setOccasion("");
-    setSortBy("relevance");
-  }, []);
-
-  const hasActiveFilters = categories.length > 0 || occasion !== "" || budget < 500;
-
-  const sidebar = (
-    <ResultsSidebar
-      budget={budget}
-      onBudgetChange={setBudget}
-      categories={categories}
-      onCategoryToggle={toggleCategory}
-      occasion={occasion}
-      onOccasionChange={setOccasion}
-      onClearFilters={clearFilters}
-      hasActiveFilters={hasActiveFilters}
-      availableCategories={availableCategories}
-      availableOccasions={availableOccasions}
-    />
-  );
-
-  // Retry handler
-  const handleRetry = useCallback(() => {
-    if (query.trim()) {
-      search(query, budget);
-    }
-  }, [query, budget, search]);
-
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="mb-8">
-        {initialQuery && (
-          <>
-            <h1 className="text-3xl font-extrabold text-text sm:text-4xl">
-              Gift ideas for {initialQuery}
-            </h1>
-          </>
-        )}
-        <p className="mt-2 text-text-secondary">
-          {aiLoading
-            ? "Searching for gifts…"
-            : aiError
-              ? "Unable to load results"
-              : `${products.length} product${products.length !== 1 ? "s" : ""} found`}
-        </p>
+    <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-9 lg:px-8">
+      <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5">
+        <h1 className="text-3xl font-extrabold sm:text-4xl">Gift ideas</h1>
+        <ActionMenu label="Share" trigger={<><Share2 size={17} />Share</>}>
+          <button onClick={handleShare}><Link2 size={17} />Copy search link</button>
+          <button onClick={() => setEmailOpen(true)} disabled={!products.length} className="disabled:opacity-50">
+            <Mail size={17} />Email my list
+          </button>
+        </ActionMenu>
       </div>
-
-      {/* Filter bar */}
-      <div className="mb-8 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-        {/* Sort + Share + Email */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div className="relative">
-            <select
-              aria-label="Sort gifts"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="appearance-none rounded-lg border border-border bg-surface py-2.5 pl-4 pr-10 text-sm text-text focus:border-primary/40 focus:outline-none cursor-pointer"
-            >
-              <option value="relevance">Sort: Relevance</option>
-              <option value="price-low">Price: Low → High</option>
-              <option value="price-high">Price: High → Low</option>
-              {aiResults.some(item => item.rating != null) && <option value="rating">Highest Rated</option>}
+      <div className="mb-5 flex flex-col gap-3 md:mb-7 md:flex-row md:items-center md:gap-6">
+        <form onSubmit={handleSearch} className="flex min-w-0 flex-1 gap-2">
+          <input type="text" value={query} aria-label="Search again" maxLength={QUERY_LIMIT}
+            onChange={event => setQuery(event.target.value)} placeholder="Who are you shopping for?"
+            className="min-w-0 flex-1 rounded-xl border border-[#d4d3dc] bg-surface px-3 py-2.5" />
+          <button type="submit" aria-label="Search" disabled={!query.trim() || loading}
+            className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-hover text-white hover:bg-[#4a2fa6] disabled:opacity-50">
+            <Search size={18} />
+          </button>
+        </form>
+        <div className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
+          <span aria-live="polite" className="mr-auto md:mr-2">
+            {loading ? "Searching…" : error ? "Search failed" : `${products.length} gift${products.length === 1 ? "" : "s"}`}
+          </span>
+          <label className="relative flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-3 focus-within:ring-2 focus-within:ring-primary-hover">
+            {sortLabels[sortBy]}
+            <ChevronDown size={15} />
+            <select aria-label="Sort gifts" value={sortBy} onChange={event => setSortBy(event.target.value)}
+              className="absolute inset-0 size-full cursor-pointer opacity-0">
+              <option value="relevance">Relevance</option>
+              <option value="price-low">Lowest price</option>
+              <option value="price-high">Highest price</option>
+              {results.some(item => item.rating != null) && <option value="rating">Highest rated</option>}
             </select>
-            <ChevronDown
-              size={14}
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-muted"
-            />
-          </div>
-
-          <button
-            onClick={handleShare}
-            className="flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-secondary transition-all hover:border-primary/40 hover:text-primary"
-          >
-            <Share2 size={16} />
-            Share
-          </button>
-
-          <button
-            onClick={() => setEmailOpen(true)}
-            className="flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-secondary transition-all hover:border-primary/40 hover:text-primary"
-          >
-            <Mail size={16} />
-            Email my list
-          </button>
-        </div>
-
-        {/* Mobile sidebar toggle + Search again */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:w-auto sm:flex-1">
-          <div className="relative w-full sm:w-72">
-            <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted"
-              size={16}
-            />
-            <input
-              type="text"
-              value={query}
-              aria-label="Search again"
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-              placeholder="Search again…"
-              className="w-full rounded-lg border border-border bg-surface py-2.5 pl-9 pr-4 text-sm text-text placeholder-text-muted focus:border-primary/40 focus:outline-none"
-            />
-          </div>
-          <button
-            onClick={handleSearch}
-            disabled={!query.trim() || aiLoading}
-            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white transition-all hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Gift size={16} />
-            Search
-          </button>
-          <button
-            onClick={() => setShowSidebarMobile(!showSidebarMobile)}
-            className="flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text-secondary transition-all hover:border-primary/40 hover:text-primary lg:hidden"
-          >
-            <Filter size={16} />
-            Filters
+          </label>
+          <button onClick={() => setFiltersOpen(true)} aria-label={`Filters, ${formatBudget(budget)}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-3 hover:bg-primary-subtle">
+            <SlidersHorizontal size={15} />
+            {budget == null ? "Filters" : formatBudget(budget)}
+            {hasFilters && <span className="text-primary-hover">+{categories.length + Number(Boolean(occasion))}</span>}
           </button>
         </div>
       </div>
 
-      {/* Mobile sidebar overlay */}
-      {showSidebarMobile && (
-        <Dialog label="Gift filters" onClose={() => setShowSidebarMobile(false)}>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-text">Filters</h2>
-            <button
-              aria-label="Close filters"
-              onClick={() => setShowSidebarMobile(false)}
-              className="rounded-full p-2 text-text-muted hover:text-text"
-            >
-              <X size={20} />
-            </button>
+      {filtersOpen && <GiftFilters products={results} filters={filters}
+        onClose={() => setFiltersOpen(false)}
+        onApply={next => { setFilters(next); setFiltersOpen(false); }} />}
+      {loading ? (
+        <>
+          <div role="status" className="mb-6 flex items-center gap-3 rounded-xl bg-primary-subtle px-6 py-4 font-medium text-primary-hover">
+            <Logo symbol alt="" className="size-9" />Finding thoughtful gift ideas…
           </div>
-          {sidebar}
-        </Dialog>
+          <LoadingSkeleton />
+        </>
+      ) : error ? (
+        <ErrorState message={error} onRetry={handleSearch} />
+      ) : products.length > 0 ? (
+        <div className="gift-results grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((gift, index) => (
+            <GiftCard key={`${gift.productLink || gift.title}_${index}`} gift={gift}
+              isWishlisted={wishlist.hasProduct(gift)} onWishlistToggle={() => wishlist.toggleProduct(gift)} />
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center rounded-2xl border border-border bg-surface px-6 py-16 text-center">
+          <Search size={36} className="mb-4 text-text-muted" aria-hidden="true" />
+          <h2 className="text-2xl font-bold">{initialQuery ? "No gifts match" : "Who are you shopping for?"}</h2>
+          <p className="mt-2 max-w-sm text-text-secondary">
+            {initialQuery ? "Try a higher budget, fewer filters or a different description." : "Tell us a little about them to get started."}
+          </p>
+          {results.length > 0 && <button className="action-secondary mt-3" onClick={() => setFiltersOpen(true)}>Edit filters</button>}
+        </div>
       )}
-
-      {/* Main content */}
-      <div className="flex flex-col lg:flex-row gap-8">
-        {/* Sidebar (desktop) */}
-        <div className="hidden lg:block">
-          {sidebar}
-        </div>
-
-        {/* Results */}
-        <div className="min-w-0 flex-1">
-          {aiLoading ? (
-            <>
-              <div role="status" className="mb-8 flex items-center gap-3 rounded-xl border border-primary/20 bg-primary-subtle px-6 py-5">
-                <Logo symbol alt="" className="size-9" />
-                <p className="text-base font-medium text-primary-hover">
-                  Finding thoughtful gift ideas…
-                </p>
-              </div>
-              <LoadingSkeleton />
-            </>
-          ) : aiError ? (
-            <ErrorState message={aiError} onRetry={handleRetry} />
-          ) : products.length > 0 ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {products.map((product, idx) => (
-                <GiftCard key={`${product.title}_${idx}`} gift={product} isWishlisted={wishlist.hasProduct(product)} onWishlistToggle={() => wishlist.toggleProduct(product)} />
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-surface px-6 py-20 text-center">
-              <Search size={36} className="mb-4 text-text-muted" aria-hidden="true" />
-              <h2 className="text-2xl font-bold text-text">No gifts match</h2>
-              <p className="mt-2 max-w-sm text-text-secondary">
-                Try a higher budget, fewer filters, or a different description.
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Email modal */}
       {emailOpen && <EmailModal onClose={() => setEmailOpen(false)} onSubmit={handleEmailSubmit} />}
-
-      {/* Toast */}
-      <Toast message={toastMsg} type={toastType} onDismiss={() => setToastMsg("")} />
+      {toast && <Toast {...toast} onDismiss={() => setToast(null)} />}
     </div>
   );
 }

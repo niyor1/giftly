@@ -1,30 +1,15 @@
-import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { Search, Cake, Heart, TreePine, Flower2, House, GraduationCap, HandHeart, Gift, Calendar, ArrowRight, Users, Baby, Handshake, Briefcase, Armchair, Headphones, PawPrint, User } from "lucide-react";
+import { useState } from "react";
+import GiftSearchForm from "../components/GiftSearchForm";
+import Dialog from "../components/Dialog";
+import { Search, Cake, Heart, TreePine, Flower2, House, GraduationCap, HandHeart, Gift, Calendar, ArrowRight, Users, Baby, Handshake, Briefcase, Armchair, Headphones, PawPrint, User, X } from "lucide-react";
 import { occasions, recipientPresets } from "../data/mockData";
 
-// ─── Helpers ──────────────────────────────────────────────────────
-
-// Determine which 3 occasions are "popular right now" based on current month
-function getPopularOccasions() {
-  const month = new Date().getMonth(); // 0-indexed: 0=Jan, 5=June, etc.
-  const popularMap = {
-    0: ["Christmas", "New Year"], // January
-    2: ["Easter"], // March
-    3: ["Mother's Day", "Earth Day"], // April
-    4: ["Father's Day", "Graduation"], // May
-    5: ["Father's Day", "Summer", "Birthday"], // June
-    6: ["Back to School", "Summer"], // July
-    8: ["Labor Day", "Fall"], // September
-    10: ["Halloween", "Thanksgiving"], // November
-    11: ["Christmas", "Hanukkah"], // December
-  };
-  const names = popularMap[month] || ["Birthday", "Wedding"];
-
-  return occasions.filter((o) => names.includes(o.name));
-}
-
-// ─── Occasion Card component ──────────────────────────────────────
+// One seasonal starting point for each month, with year-round occasions between holidays.
+const featuredOccasions = [
+  "Birthday", "Valentine's Day", "Mother's Day", "Housewarming",
+  "Wedding", "Father's Day", "Graduation", "Wedding",
+  "Housewarming", "Anniversary", "Christmas", "Christmas",
+];
 
 const occasionIcons = {
   Birthday: Cake, Anniversary: Heart, Christmas: TreePine, "Valentine's Day": Heart,
@@ -37,25 +22,6 @@ const recipientIcons = {
   "Coworker / Boss": Briefcase, Grandparent: Armchair, Teenager: Headphones, "Pet Lover": PawPrint,
 };
 
-function OccasionCard({ occasion, onClick }) {
-  const Icon = occasionIcons[occasion.name] ?? Calendar;
-  return (
-    <button
-      onClick={() => onClick(occasion.examplePrompt)}
-      className="group flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6 text-left transition-colors hover:border-accent"
-    >
-      <h3 className="flex items-center gap-2.5 text-2xl font-bold">
-        <Icon size={24} className="text-accent" aria-hidden="true" />
-        {occasion.name}
-      </h3>
-      <p className="leading-relaxed text-text-secondary">{occasion.examplePrompt}</p>
-      <span className="mt-auto inline-flex items-center gap-1 pt-2 font-semibold text-primary-hover group-hover:underline">
-        See gift ideas <ArrowRight size={16} aria-hidden="true" />
-      </span>
-    </button>
-  );
-}
-
 // ─── Compact row, used for the full occasion and recipient lists ─────
 
 function ShortcutRow({ icon, title, hint, onClick }) {
@@ -63,6 +29,7 @@ function ShortcutRow({ icon, title, hint, onClick }) {
     <li className="border-b border-border">
       <button
         onClick={onClick}
+        aria-label={title}
         className="group flex w-full items-start gap-3 py-4 text-left"
       >
         <span className="mt-0.5 shrink-0 text-primary-hover" aria-hidden="true">{icon}</span>
@@ -79,31 +46,22 @@ function ShortcutRow({ icon, title, hint, onClick }) {
 // ─── Page ──────────────────────────────────────────────────────────
 
 export default function Occasions() {
-  const navigate = useNavigate();
+  const [shortcut, setShortcut] = useState(null);
   const [searchFilter, setSearchFilter] = useState("");
-
-  const popular = useMemo(() => getPopularOccasions(), []);
-
-  const filteredOccasions = useMemo(
-    () =>
-      occasions.filter((o) =>
-        o.name.toLowerCase().includes(searchFilter.toLowerCase())
-      ),
-    [searchFilter]
+  const featured = featuredOccasions[new Date().getMonth()];
+  const FeaturedIcon = occasionIcons[featured];
+  const filteredOccasions = occasions.filter(item =>
+    item.name.toLowerCase().includes(searchFilter.trim().toLowerCase())
   );
-
-  const handleNavigate = (query) => {
-    navigate(`/results?q=${encodeURIComponent(query)}&budget=500`);
-  };
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       {/* Page hero */}
-      <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div className="mb-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-4xl font-extrabold sm:text-5xl">Gifts by occasion</h1>
           <p className="mt-3 max-w-xl text-lg text-text-secondary">
-            Pick the moment or the person, and we'll start the search for you.
+            Choose an occasion or person, then add a few details and a budget.
           </p>
         </div>
 
@@ -126,12 +84,27 @@ export default function Occasions() {
         </div>
       </div>
 
-      {popular.length > 0 && !searchFilter && <section className="mb-16">
-        <h2 className="mb-5 text-2xl font-bold">Popular right now</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {popular.map(occasion => <OccasionCard key={occasion.name} occasion={occasion} onClick={handleNavigate} />)}
-        </div>
-      </section>}
+      {!searchFilter && (
+        <section className="mb-10 flex flex-col items-start gap-3 rounded-2xl border border-[#ded4fd] bg-primary-subtle p-5 md:flex-row md:items-center md:gap-5 md:px-6">
+          <h2 className="flex items-center gap-2.5 text-2xl font-bold md:border-r md:border-secondary md:pr-5">
+            <FeaturedIcon size={24} className="text-accent" aria-hidden="true" />{featured}
+          </h2>
+          <p className="text-text-secondary">Who are you buying for{featured === "Christmas" ? " this Christmas" : ""}?</p>
+          <button className="action-primary px-5 md:ml-auto" onClick={() => setShortcut({ occasion: featured })}>
+            Choose a recipient <ArrowRight size={16} />
+          </button>
+        </section>
+      )}
+
+      {shortcut && (
+        <Dialog label="Personalise your search" onClose={() => setShortcut(null)}>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="text-2xl font-bold">{shortcut.occasion ? `${shortcut.occasion} gifts` : `Gifts for ${shortcut.recipient}`}</h2>
+            <button className="p-2" aria-label="Close" onClick={() => setShortcut(null)}><X size={20} /></button>
+          </div>
+          <GiftSearchForm {...shortcut} />
+        </Dialog>
+      )}
 
       <div className="grid gap-x-12 gap-y-16 lg:grid-cols-[3fr_2fr]">
         <section>
@@ -143,7 +116,7 @@ export default function Occasions() {
               {filteredOccasions.map((occasion) => {
                 const Icon = occasionIcons[occasion.name] ?? Calendar;
                 return <ShortcutRow key={occasion.name} icon={<Icon size={20} />} title={occasion.name}
-                  hint={occasion.examplePrompt} onClick={() => handleNavigate(occasion.examplePrompt)} />;
+                  hint={occasion.hint} onClick={() => setShortcut({ occasion: occasion.name })} />;
               })}
             </ul>
           )}
@@ -155,7 +128,7 @@ export default function Occasions() {
             {recipientPresets.map((preset) => {
               const Icon = recipientIcons[preset.label] ?? User;
               return <ShortcutRow key={preset.label} icon={<Icon size={20} />} title={preset.label}
-                hint={`"${preset.promptHint}"`} onClick={() => handleNavigate(preset.promptHint)} />;
+                hint={`"${preset.promptHint}"`} onClick={() => setShortcut({ recipient: preset.recipient })} />;
             })}
           </ul>
         </section>

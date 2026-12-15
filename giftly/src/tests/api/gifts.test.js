@@ -80,6 +80,23 @@ describe("recommendations", () => {
     expect(products[0]).toMatchObject({ title: "coffee grinder", price: "£25" });
   });
 
+  it("uses a matching feature explanation and falls back to the idea's reason", async () => {
+    const idea = {
+      searchQuery: "coffee dripper",
+      reason: "For his morning brew.",
+      variants: [{ keyword: "portable", reason: "He can take it camping." }],
+    };
+    generateContent.mockResolvedValue({ response: { text: () => JSON.stringify([idea]) } });
+    fetch.mockResolvedValue(Response.json({ shopping_results: [
+      { title: "Portable dripper" }, { title: "Ceramic dripper" },
+    ] }));
+    const res = response();
+    await recommendations(request, res);
+    const [products] = res.json.mock.calls[0];
+    expect(products.map(product => product.reason)).toEqual(["He can take it camping.", "For his morning brew."]);
+    expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+
   it.each(["GEMINI_API_KEY", "SERPAPI_KEY"])("skips external calls without %s", async (key) => {
     vi.stubEnv(key, "");
     const res = response();

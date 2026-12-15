@@ -22,7 +22,7 @@ export default function Navbar() {
       }
     }}>
       <nav className="nav-inner" aria-label="Main navigation">
-        <Link to="/" aria-label="Giftly home" onClick={() => setOpen(false)}><Logo compact /></Link>
+        <Link to="/" aria-label="Giftly home" onClick={() => setOpen(false)}><Logo /></Link>
         <button type="button" ref={toggle} className="nav-toggle" aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open} aria-controls="site-links" onClick={() => setOpen(!open)}>
           {open ? <X size={22} /> : <Menu size={22} />}
