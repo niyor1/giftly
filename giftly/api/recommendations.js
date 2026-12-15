@@ -1,4 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { hasShoppingKey, searchShopping } from "../lib/shopping.js";
+import { extractJSON } from "../src/utils/helpers.js";
 
 const SYSTEM_PROMPT =
   "You are a gift recommendation expert. Respond with ONLY a valid JSON array. " +
@@ -12,90 +14,32 @@ const SYSTEM_PROMPT =
   "The searchQuery should be a short generic Google Shopping search term with no brand names.\n" +
   "Keep descriptions and reasons personalised to the recipient but keep product names generic.";
 
-// ─── URL sanitization ────────────────────────────────────────────────
-
-function sanitizeUrl(url) {
-  if (!url || typeof url !== "string") return null;
-  try {
-    const parsed = new URL(url);
-    if (["http:", "https:"].includes(parsed.protocol)) return parsed.href;
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-// ─── Main handler ───────────────────────────────────────────────────
-
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { query, budgetRange } = req.body;
+  const { query, budgetRange } = req.body ?? {};
 
   if (!query || !budgetRange) {
     return res.status(400).json({ error: "Missing query or budgetRange" });
   }
 
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey === "your_gemini_key_here" || !hasShoppingKey()) {
+    return res.json([]);
+  }
+
   const userMessage = `Generate exactly 1 gift idea for: ${query}. Budget: ${budgetRange}. The idea should be a specific product (not a broad category). Return a JSON array where each object has exactly these fields: ideaTitle, description, reason, emoji, category, searchQuery. The searchQuery field must be a short, specific Google Shopping search term for finding real products.`;
 
-  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({ model: "gemini-3.6-flash" });
 
   const geminiResult = await model.generateContent(`${SYSTEM_PROMPT}\n\n${userMessage}`);
-  let rawText = geminiResult.response.text();
+  const idea = extractJSON(geminiResult.response.text())?.[0];
+  const searchQuery = idea?.searchQuery || idea?.ideaTitle;
+  if (typeof searchQuery !== "string" || !searchQuery.trim()) return res.json([]);
 
-  // Strip markdown backticks and json language tag
-  let cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-
-  let parsed;
-  try {
-    parsed = JSON.parse(cleaned);
-  } catch (parseErr) {
-    console.error("[handler] JSON parse failed:", parseErr.message);
-    return res.json([]);
-  }
-
-  if (!Array.isArray(parsed) || parsed.length === 0) {
-    return res.json([]);
-  }
-
-  const searchQuery = parsed[0].searchQuery || parsed[0].ideaTitle;
-
-  // ─── SerpApi call ──────────────────────────────────────────────
-
-  const apiKey = process.env.SERPAPI_KEY;
-  if (!apiKey || apiKey === "your_serpapi_key_here") {
-    return res.json([]);
-  }
-
-  const serpUrl = new URL("https://serpapi.com/search.json");
-  serpUrl.searchParams.set("engine", "google_shopping");
-  serpUrl.searchParams.set("q", searchQuery);
-  serpUrl.searchParams.set("gl", "uk");
-  serpUrl.searchParams.set("hl", "en");
-  serpUrl.searchParams.set("api_key", apiKey);
-
-  let serpRes;
-  try {
-    serpRes = await fetch(serpUrl.toString());
-  } catch {
-    return res.json([]);
-  }
-
-  if (!serpRes.ok) {
-    return res.json([]);
-  }
-
-  const serpData = await serpRes.json();
-  const products = (serpData?.shopping_results || []).slice(0, 10).map((p) => ({
-    title: p.title || searchQuery,
-    price: p.price || null,
-    thumbnail: p.thumbnail || p.img_url || null,
-    productLink: sanitizeUrl(p.link || p.product_link || null),
-    retailer: p.source || null,
-  }));
-
+  const products = await searchShopping(searchQuery, { limit: 10 });
   return res.json(products);
-};
+}

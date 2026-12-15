@@ -1,12 +1,6 @@
 import { Link } from "react-router-dom";
 import Logo from "./Logo";
-
-const navLinks = [
-  { label: "Home", path: "/" },
-  { label: "Occasions", path: "/occasions" },
-  { label: "Wishlists", path: "/wishlist" },
-  { label: "How It Works", path: "/how-it-works" },
-];
+import { navLinks } from "../data/navigation";
 
 export default function Footer() {
   return (

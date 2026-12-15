@@ -1,248 +1,106 @@
 # Giftly
 
-<div align="center">
-
-```
-    ___ ___ ___ _____ _ __   __
-   / __|_ _| __|_   _| |\ \ / /
- | (_ || || _|  | | | |_\ V /
- \___|___|_|   |_| |____|_|
-```
-
-**AI-powered gift recommendations — described in seconds, delivered instantly.**
-
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/niyor1/giftly/actions)
+[![CI](https://github.com/niyor1/giftly/actions/workflows/ci.yml/badge.svg)](https://github.com/niyor1/giftly/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-purple.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](CHANGELOG.md)
-[![Made with React](https://img.shields.io/badge/made_with-React-61DAFB.svg)](https://react.dev)
 
-</div>
+[Giftly](https://giftly.green.vercel.app) helps UK shoppers find presents. Describe the recipient, choose a budget and select **Find gifts**. Gemini suggests a search term, then SerpApi finds products on Google Shopping.
 
-Giftly is a web application that helps you find the perfect gift in seconds. Simply describe who the gift is for, pick a budget range, and Giftly's AI engine generates tailored product suggestions with real prices, images, and direct shopping links.
+- Start with a description or browse shortcuts by occasion and recipient.
+- Filter by budget, sort by price and open a product at the retailer.
+- Save gifts to named wishlists, copy a share link or open a draft in your email app.
 
-## Features
+Wishlists stay in this browser's local storage. Anyone with a shared wishlist link can see the gifts in it. Giftly may earn a commission from some links at no extra cost to you. Prices and availability can change.
 
-- 🎯 **AI-powered recommendations** — Describe the recipient and occasion; get personalized gift ideas powered by Google Gemini
-- 💰 **Real-time pricing** — Live Google Shopping data via SerpApi ensures prices and availability are current
-- 🔗 **Direct shopping links** — Every suggestion includes a link to buy from major UK retailers
-- 🎨 **Beautiful UI** — Responsive, accessible interface built with Tailwind CSS and smooth page transitions
-- ❤️ **Wishlist** — Save your favourite gifts for later using browser localStorage
-- 🏷️ **Occasion explorer** — Browse curated gift ideas by occasion (birthday, wedding, Christmas, etc.)
-- 🔍 **Popular gifts** — Discover trending products with a single click
-- 📧 **Email sharing** — Share gift lists via email directly from the results page
-- 🍪 **Cookie consent** — GDPR-friendly cookie banner
+## Local development
 
-## Tech Stack
+Use Node.js 24 and npm to match [CI](.github/workflows/ci.yml). Run all npm commands from the [giftly/](giftly/) directory.
 
-| Layer       | Technology                                     |
-|-------------|------------------------------------------------|
-| Frontend    | React 19                                       |
-| Routing     | React Router DOM 7                             |
-| Styling     | Tailwind CSS v4                                |
-| Build tool  | Vite v8                                        |
-| AI Engine   | Google Gemini API (gemini-3.6-flash)           |
-| Product Data| SerpApi (Google Shopping)                      |
-| Testing     | Vitest + React Testing Library                 |
-| Linting     | Oxlint                                         |
-| Deployment  | Vercel (auto-deploy via GitHub Actions)        |
-
-## Live Demo
-
-Try it live: [https://giftly.green.vercel.app](https://giftly.green.vercel.app)
-
-> **Note:** The demo uses live API keys. Rate limits may apply.
-
-## Prerequisites
-
-Before setting up Giftly locally, make sure you have:
-
-| Requirement       | Version     | Why                                          |
-|-------------------|-------------|----------------------------------------------|
-| Node.js           | 18+         | Runtime for Vite and React                   |
-| npm               | 9+          | Package manager                              |
-| Vercel account    | Free tier   | For deployment (optional)                    |
-| Gemini API key    | —           | AI gift generation                           |
-| SerpApi key       | —           | Google Shopping product data                 |
-
-## Local Development Setup
-
-```bash
-# 1. Clone the repository
+```sh
 git clone https://github.com/niyor1/giftly.git
 cd giftly/giftly
-
-# 2. Install dependencies
-npm install
-
-# 3. Create a local environment file
-cp .env.example .env.local
-
-# 4. Edit .env.local and add your API keys:
-#    GEMINI_API_KEY=your_gemini_key_here
-#    SERPAPI_KEY=your_serpapi_key_here
-
-# 5. Start the development server
+npm ci
 npm run dev
-
-# 6. Open http://localhost:5173 in your browser
 ```
 
-## Environment Variables
+Open the URL printed by Vite, usually <http://localhost:5173>. You can work on the interface, run tests and build without API keys. Vite proxies `/api` requests to `http://localhost:3000`. Live searches need the API functions running there.
 
-| Variable          | Description                  | Required | Where to get it                                        |
-|-------------------|------------------------------|----------|--------------------------------------------------------|
-| `GEMINI_API_KEY`  | Google Gemini API key        | Yes      | [Google AI Studio](https://aistudio.google.com/apikey) |
-| `SERPAPI_KEY`     | SerpApi search key           | Yes      | [SerpApi](https://serpapi.com/)                        |
+### Live product searches
 
-## Project Structure
+From the app directory, copy [the environment template](giftly/.env.example) to `.env.local` if you don't already have a local configuration.
 
-```
-giftly/
-├── api/
-│   ├── recommendations.js    # AI-powered gift recommendation endpoint
-│   └── popular-gifts.js       # Trending/popular gifts endpoint
-├── public/
-│   ├── favicon.svg            # Site favicon
-│   └── icons.svg              # Inline sprite icons
-├── src/
-│   ├── components/
-│   │   ├── BackToTop.jsx      # Scroll-to-top button
-│   │   ├── CookieBanner.jsx   # GDPR cookie consent banner
-│   │   ├── EmailModal.jsx     # Email sharing modal
-│   │   ├── ErrorBoundary.jsx  # React error boundary wrapper
-│   │   ├── Footer.jsx         # Site footer
-│   │   ├── GiftCard.jsx       # Individual gift product card
-│   │   ├── Navbar.jsx         # Top navigation bar
-│   │   ├── PageTransition.jsx # Page enter/exit animation
-│   │   ├── StarRating.jsx     # Star rating display component
-│   │   └── Toast.jsx          # Notification toast component
-│   ├── config/
-│   │   └── ai.js              # AI model configuration
-│   ├── context/
-│   │   └── AiLoadingContext.jsx  # AI loading state provider
-│   ├── data/
-│   │   └── mockData.js        # Fallback/mock gift data
-│   ├── hooks/
-│   │   ├── useGiftSearch.js   # Gift search API hook
-│   │   └── useWishlist.js     # Wishlist localStorage hook
-│   ├── pages/
-│   │   ├── Home.jsx           # Landing page with search form
-│   │   ├── HowItWorks.jsx     # Explainer page
-│   │   ├── NotFound.jsx       # 404 page
-│   │   ├── Occasions.jsx      # Browse by occasion page
-│   │   ├── Results.jsx        # Gift results display page
-│   │   └── Wishlist.jsx       # Saved wishlist page
-│   ├── tests/
-│   │   ├── hooks/             # Hook unit tests
-│   │   ├── utils/             # Utility function tests
-│   │   └── setup.js           # Test environment setup
-│   ├── utils/
-│   │   └── helpers.js         # Shared utility functions
-│   ├── App.jsx                # Root component + routing
-│   ├── index.css              # Global styles (Tailwind)
-│   └── main.jsx               # Entry point
-├── .env.example               # Environment variable template
-├── .gitignore                 # Git ignore rules
-├── .oxlintrc.json             # Oxlint configuration
-├── index.html                 # HTML entry point
-├── package.json               # Dependencies and scripts
-├── vite.config.js             # Vite build configuration
-└── vitest.config.*            # Vitest configuration
+```sh
+cp .env.example .env.local
 ```
 
-## How It Works
+Set the keys in the server environment. Keep them out of source control and never prefix them with `VITE_`.
 
-1. **Describe** — Enter a description of the gift recipient on the home page (e.g., "my dad who loves grilling")
-2. **Set budget** — Choose your budget range
-3. **Generate** — Click "Get Gift Ideas" to trigger the AI engine
-4. **Browse results** — View personalized product suggestions with real prices, images, and retailer links
-5. **Save or share** — Add items to your wishlist or share via email
+| Variable | Used for | Get a key |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Generating search terms for recommendations | [Google AI Studio](https://aistudio.google.com/apikey) |
+| `SERPAPI_KEY` | Looking up both popular gifts and recommendations | [SerpApi](https://serpapi.com/) |
 
-## Deployment
+Run `npx vercel dev` from the app directory to serve the UI and API functions together. Follow the CLI prompts to link the project and open the URL it prints. If you run Vite separately, keep the API on port 3000.
 
-Giftly is deployed on Vercel with automatic deployments:
+### Commands
 
-1. Push to the `main` branch triggers a GitHub Actions workflow
-2. The workflow runs `npm run build` to produce a production bundle
-3. Vercel automatically deploys the built output
-4. The live site at [giftly.green.vercel.app](https://giftly.green.vercel.app) is updated
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run lint` | Check the code with Oxlint |
+| `npm test` | Run Vitest in watch mode |
+| `npm run test:run` | Run all tests once |
+| `npm run build` | Build the frontend into `dist/` |
+| `npm run preview` | Preview the production frontend locally |
 
-**To deploy locally with Vercel:**
+## Project structure
 
-```bash
-# Install the Vercel CLI
-npm i -g vercel
+The app uses React 19, React Router 7, Tailwind CSS 4 and Vite 8.
 
-# Login to your Vercel account
-vercel login
+| Path | Contents |
+| --- | --- |
+| [giftly/api/](giftly/api/) | Serverless request handlers |
+| [giftly/lib/](giftly/lib/) | Shared shopping search and product mapping |
+| [giftly/src/App.jsx](giftly/src/App.jsx) | Routes and shared page layout |
+| [giftly/src/](giftly/src/) | Pages, components, hooks, data and utilities |
+| [giftly/src/tests/](giftly/src/tests/) | Vitest and React Testing Library tests |
+| [giftly/public/](giftly/public/) | Brand artwork and web app manifest |
+| [giftly/vite.config.js](giftly/vite.config.js) | Development proxy, build plugins and test configuration |
 
-# Deploy (reads from .env.local automatically)
-vercel
-```
-
-## API Reference
+## API
 
 ### `POST /api/recommendations`
 
-Generates AI-powered gift recommendations based on a user query.
-
-| Field         | Type   | Required | Description                          |
-|---------------|--------|----------|--------------------------------------|
-| `query`       | string | Yes      | Gift description (e.g., "gift for mom") |
-| `budgetRange` | number | Yes      | Budget in GBP                        |
-
-**Response:** Array of product objects
+Send a JSON body with a recipient description and a budget string. The UI sends `"No strict budget"` at the £500 slider limit.
 
 ```json
-[
-  {
-    "title": "Smart Meat Thermometer",
-    "price": "£45.99",
-    "thumbnail": "https://...",
-    "productLink": "https://retailer.co.uk/product",
-    "retailer": "Amazon UK"
-  }
-]
+{ "query": "My dad loves making coffee", "budgetRange": "£0 – £50" }
 ```
 
-**Flow:** User query → Gemini API generates search term → SerpApi fetches Google Shopping results → Returns up to 10 products.
+The endpoint returns up to ten products. A missing query or budget returns HTTP 400.
 
 ### `GET /api/popular-gifts`
 
-Returns trending/popular gift products from Google Shopping.
+Returns up to six products for the search term `popular gifts uk`.
 
-**Response:** Array of product objects (up to 6 items)
+Both endpoints return a JSON array. The array is empty when required keys are missing or the shopping search yields no results. A product may have a null price, thumbnail, link or retailer.
 
 ```json
 [
   {
-    "title": "Popular Gift Item",
+    "title": "Coffee grinder",
     "price": "£29.99",
-    "thumbnail": "https://...",
-    "productLink": "https://retailer.co.uk/product",
-    "retailer": "John Lewis"
+    "thumbnail": null,
+    "productLink": "https://shop.example/grinder",
+    "retailer": "Example Shop"
   }
 ]
 ```
 
-**Flow:** SerpApi searches Google Shopping for "popular gifts uk" → Returns top 6 results.
+## Deployment
 
-## Affiliate Links & Monetisation
+Set the Vercel project root to `giftly/` and configure both server-side keys in the project environment. The frontend builds with `npm run build`. Deploy the API functions alongside the frontend so that searches work.
 
-Giftly generates revenue through affiliate marketing:
-
-- Product links in search results may contain affiliate tracking parameters
-- When a visitor clicks a product link and makes a purchase, Giftly earns a small commission from the retailer
-- This comes at **no extra cost** to the user — the price you pay is the same as if you'd visited the retailer directly
-- Affiliate relationships are disclosed in the footer and cookie banner
-
-## Known Limitations
-
-- 🇬🇧 **UK-focused** — Shopping data is currently limited to UK retailers (Google UK)
-- 🔑 **API key required** — Both Gemini and SerpApi keys are needed for full functionality; without them, results return empty arrays
-- ⚡ **AI latency** — Gift generation takes 5–15 seconds depending on API response time
-- 📱 **Wishlist is local only** — Wishlist data is stored in browser localStorage and won't sync across devices
-- 🔒 **No user accounts** — Giftly doesn't require login; all data stays in the browser
+[GitHub Actions](.github/workflows/ci.yml) runs lint, tests and the build on pushes and pull requests to `main` and `master`. Deployment is managed separately.
 
 ## Roadmap
 
@@ -261,18 +119,8 @@ Future features we'd like to build:
 
 ## Contributing
 
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+See the [contribution guide](CONTRIBUTING.md), [product brief](PRODUCT.md) and [changelog](CHANGELOG.md).
 
 ## License
 
-This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
-
----
-
-Built with ❤️ by [Niyor Gogoi](https://github.com/niyor1)
+[MIT](LICENSE) · [Niyor Gogoi](https://github.com/niyor1)

@@ -1,15 +1,15 @@
 // ─── URL sanitization ───────────────────────────────────────────────
 
 // Validate and sanitize a URL — rejects non-http/https protocols to prevent XSS
-export function sanitizeUrl(url) {
-  if (!url || typeof url !== "string") return "#";
+export function sanitizeUrl(url, fallback = "#") {
+  if (!url || typeof url !== "string") return fallback;
   try {
     const parsed = new URL(url);
-    if (!["http:", "https:"].includes(parsed.protocol)) return "#";
+    if (!["http:", "https:"].includes(parsed.protocol)) return fallback;
     return parsed.href;
   } catch {
     // Invalid URL (e.g., javascript: or data:) — reject it
-    return "#";
+    return fallback;
   }
 }
 
@@ -79,9 +79,8 @@ export function parsePriceRange(pr) {
 
 // Extract first number from a price string like "£29" or "$19 – $75" → returns the number
 export function parsePriceForSort(pr) {
-  if (!pr) return null;
-  const match = String(pr).match(/£?\s*(\d+)/);
-  return match ? Number(match[1]) : null;
+  const match = String(pr ?? "").replaceAll(",", "").match(/\d+(?:\.\d+)?/);
+  return match ? Number(match[0]) : null;
 }
 
 // ─── Budget extraction helpers ──────────────────────────────────────

@@ -10,44 +10,25 @@ Thank you for your interest in contributing to Giftly! This document provides ev
 - [Running Locally](#running-locally)
 - [Code Style Guidelines](#code-style-guidelines)
 - [Submitting a Pull Request](#submitting-a-pull-request)
-- [Writing a Good PR Description](#writing-a-good-pr-description)
+- [Writing a Good PR Description](#what-makes-a-good-pr-description)
 
 ## Code of Conduct
 
-By participating in this project, you agree to treat all contributors with respect and to follow our [Code of Conduct](CODE_OF_CONDUCT.md) (when available). Please be constructive and patient when giving or receiving feedback.
+Treat all contributors with respect. Be constructive and patient when giving or receiving feedback.
 
 ## Getting Started
 
-### 1. Fork and Clone
+Fork the repository on GitHub and clone your fork. Use Node.js 24 and npm to match CI.
 
-```bash
-# Fork the repo on GitHub, then clone your fork:
+```sh
 git clone https://github.com/YOUR_USERNAME/giftly.git
-cd giftly/giftly
-
-# Add the upstream remote:
+cd giftly
 git remote add upstream https://github.com/niyor1/giftly.git
+cd giftly
+npm ci
 ```
 
-### 2. Install Dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure Environment Variables
-
-```bash
-cp .env.example .env.local
-# Edit .env.local and add your GEMINI_API_KEY and SERPAPI_KEY
-```
-
-### 4. Run the Development Server
-
-```bash
-npm run dev
-# Opens http://localhost:5173
-```
+Run the commands below from the app directory. The [local development guide](README.md#local-development) covers the Vite proxy, API keys and local serverless functions. Tests use mocks and require no keys.
 
 ## Branch Naming Convention
 
@@ -158,10 +139,11 @@ docs(readme): update deployment section
    git rebase upstream/main
    ```
 
-2. **Run the linter and tests** — no errors or warnings:
+2. **Run the same checks as CI**
    ```bash
    npm run lint
    npm run test:run
+   npm run build
    ```
 
 3. **Test manually** — open the app in your browser and verify the feature works as expected

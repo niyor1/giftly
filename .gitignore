@@ -1,5 +1,25 @@
+# Dependencies and generated output
 node_modules/
 coverage/
 dist/
+dist-ssr/
+.vercel/
+logs/
+*.log
+
+# Local settings and credentials
+*.local
 .env
+.env.*
+!.env.example
+
+# Editors and operating systems
+**/.vscode/*
+!**/.vscode/extensions.json
+.idea/
 .DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

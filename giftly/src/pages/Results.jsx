@@ -17,7 +17,7 @@ import useWishlist from "../hooks/useWishlist";
 import Toast from "../components/Toast";
 import EmailModal from "../components/EmailModal";
 import useGiftSearch from "../hooks/useGiftSearch";
-import { useAiLoading } from "../context/AiLoadingContext";
+import { parsePriceForSort } from "../utils/helpers";
 
 // ─── Data constants ────────────────────────────────────────────────
 
@@ -211,17 +211,15 @@ export default function Results() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
   const urlBudget = searchParams.get("budget") ?? "500";
-  const { setAiLoading } = useAiLoading();
+  const amount = Number(urlBudget);
+  const submittedBudget = Number.isFinite(amount) && amount >= 0 ? Math.min(amount, 500) : 500;
 
   const wishlist = useWishlist();
   const { results: aiResults, loading: aiLoading, error: aiError, search } = useGiftSearch();
 
   // State
   const [query, setQuery] = useState(initialQuery);
-  const [budget, setBudget] = useState(() => {
-    const parsed = Math.min(Number(urlBudget), 500);
-    return isNaN(parsed) || parsed < 0 ? 500 : parsed;
-  });
+  const [budget, setBudget] = useState(submittedBudget);
   const [categories, setCategories] = useState([]);
   const [occasion, setOccasion] = useState("");
   const [sortBy, setSortBy] = useState("relevance");
@@ -230,47 +228,36 @@ export default function Results() {
   const [toastMsg, setToastMsg] = useState("");
   const [toastType, setToastType] = useState("success");
 
-  const priceOf = (item) => {
-    const match = String(item.price ?? "").replaceAll(",", "").match(/\d+(?:\.\d+)?/);
-    return match ? Number(match[0]) : null;
-  };
   const availableCategories = new Set(aiResults.map(item => item.category).filter(Boolean));
   const availableOccasions = new Set(aiResults.map(item => item.occasion).filter(Boolean));
   const products = aiResults.filter(item => {
-    const price = priceOf(item);
+    const price = parsePriceForSort(item.price);
     return (budget === 500 || price === null || price <= budget)
       && (!categories.length || categories.includes(item.category))
       && (!occasion || item.occasion === occasion);
   });
   if (sortBy === "price-low" || sortBy === "price-high") {
     products.sort((a, b) => {
-      const left = priceOf(a), right = priceOf(b);
+      const left = parsePriceForSort(a.price);
+      const right = parsePriceForSort(b.price);
       if (left === null || right === null) return Number(left === null) - Number(right === null);
       return sortBy === "price-low" ? left - right : right - left;
     });
   } else if (sortBy === "rating") products.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
 
-  // Sync hook loading state to global context so other pages can check it
-  useEffect(() => {
-    setAiLoading(aiLoading);
-    return () => setAiLoading(false);
-  }, [aiLoading, setAiLoading]);
-
   // Fetch the submitted search. Moving the filter slider only filters the current list.
   useEffect(() => {
-    const amount = Number(urlBudget);
-    const submittedBudget = Number.isFinite(amount) && amount >= 0 ? Math.min(amount, 500) : 500;
     setCategories([]);
     setOccasion("");
     setSortBy("relevance");
     setQuery(initialQuery);
     setBudget(submittedBudget);
     if (initialQuery.trim()) search(initialQuery, submittedBudget);
-  }, [initialQuery, urlBudget, search]);
+  }, [initialQuery, submittedBudget, search]);
 
   const handleSearch = () => {
     if (!query.trim()) return;
-    if (query === initialQuery && String(budget) === urlBudget) search(query, budget);
+    if (query === initialQuery && budget === submittedBudget) search(query, budget);
     else setSearchParams({ q: query, budget: String(budget) });
   };
 
@@ -309,6 +296,21 @@ export default function Results() {
   }, []);
 
   const hasActiveFilters = categories.length > 0 || occasion !== "" || budget < 500;
+
+  const sidebar = (
+    <ResultsSidebar
+      budget={budget}
+      onBudgetChange={setBudget}
+      categories={categories}
+      onCategoryToggle={toggleCategory}
+      occasion={occasion}
+      onOccasionChange={setOccasion}
+      onClearFilters={clearFilters}
+      hasActiveFilters={hasActiveFilters}
+      availableCategories={availableCategories}
+      availableOccasions={availableOccasions}
+    />
+  );
 
   // Retry handler
   const handleRetry = useCallback(() => {
@@ -414,28 +416,17 @@ export default function Results() {
       {/* Mobile sidebar overlay */}
       {showSidebarMobile && (
         <Dialog label="Gift filters" onClose={() => setShowSidebarMobile(false)}>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-text">Filters</h2>
-              <button
-                aria-label="Close filters"
-                onClick={() => setShowSidebarMobile(false)}
-                className="rounded-full p-2 text-text-muted hover:text-text"
-              >
-                <X size={20} />
-              </button>
-            </div>
-            <ResultsSidebar
-              budget={budget}
-              onBudgetChange={setBudget}
-              categories={categories}
-              onCategoryToggle={toggleCategory}
-              occasion={occasion}
-              onOccasionChange={setOccasion}
-              onClearFilters={clearFilters}
-              hasActiveFilters={hasActiveFilters}
-              availableCategories={availableCategories}
-              availableOccasions={availableOccasions}
-            />
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-text">Filters</h2>
+            <button
+              aria-label="Close filters"
+              onClick={() => setShowSidebarMobile(false)}
+              className="rounded-full p-2 text-text-muted hover:text-text"
+            >
+              <X size={20} />
+            </button>
+          </div>
+          {sidebar}
         </Dialog>
       )}
 
@@ -443,18 +434,7 @@ export default function Results() {
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Sidebar (desktop) */}
         <div className="hidden lg:block">
-          <ResultsSidebar
-            budget={budget}
-            onBudgetChange={setBudget}
-            categories={categories}
-            onCategoryToggle={toggleCategory}
-            occasion={occasion}
-            onOccasionChange={setOccasion}
-            onClearFilters={clearFilters}
-            hasActiveFilters={hasActiveFilters}
-            availableCategories={availableCategories}
-            availableOccasions={availableOccasions}
-          />
+          {sidebar}
         </div>
 
         {/* Results */}
@@ -470,9 +450,7 @@ export default function Results() {
               <LoadingSkeleton />
             </>
           ) : aiError ? (
-            <>
-              <ErrorState message={aiError} onRetry={handleRetry} />
-            </>
+            <ErrorState message={aiError} onRetry={handleRetry} />
           ) : products.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {products.map((product, idx) => (

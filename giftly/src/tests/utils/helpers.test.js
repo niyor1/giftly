@@ -134,6 +134,11 @@ describe("parsePriceRange", () => {
 // ─── parsePriceForSort ────────────────────────────────────────────────
 
 describe("parsePriceForSort", () => {
+  it("keeps pence and handles thousands separators in shopping prices", () => {
+    expect(parsePriceForSort("£1,299.95")).toBe(1299.95);
+    expect(parsePriceForSort("Price unavailable")).toBeNull();
+  });
+
   it("extracts first number from pound price", () => {
     expect(parsePriceForSort("£29")).toBe(29);
   });

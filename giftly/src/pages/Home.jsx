@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Shuffle, Search, Gift, X, Heart, Leaf, Cake, Snowflake, ChevronDown, Wallet, ArrowRight } from "lucide-react";
 import GiftCard from "../components/GiftCard";
 import useWishlist from "../hooks/useWishlist";
-import { useAiLoading } from "../context/AiLoadingContext";
 
 const examples = [
   { label: "Birthday", text: "a birthday gift for someone who loves baking", icon: Cake },
@@ -28,11 +27,11 @@ const surprisePrompts = [
   "My grandad who loves gardening and the outdoors",
 ];
 
-function SearchBar({ onSearch }) {
+function SearchBar() {
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [budget, setBudget] = useState(100);
   const input = useRef(null);
-  const { aiLoading } = useAiLoading();
   const limit = 280;
 
   const withPreset = (text) => query.trim() ? `${query}${/[,\s]$/.test(query) ? " " : ", "}${text}` : text;
@@ -48,7 +47,9 @@ function SearchBar({ onSearch }) {
   return (
     <form className="discovery-card" onSubmit={(event) => {
       event.preventDefault();
-      if (query.trim() && !aiLoading) onSearch(query, budget);
+      if (!query.trim()) return;
+      const params = new URLSearchParams({ q: query, budget: String(budget) });
+      navigate(`/results?${params}`);
     }}>
       <label className="field-label" htmlFor="recipient">Who are you shopping for?</label>
       <div className="recipient-field">
@@ -87,7 +88,7 @@ function SearchBar({ onSearch }) {
         <div className="range-labels" aria-hidden="true"><span>£0</span><span>£500</span></div>
       </div>
       <div className="search-actions">
-        <button type="submit" className="action-primary" disabled={!query.trim() || aiLoading}><Gift size={18} />Find gifts</button>
+        <button type="submit" className="action-primary" disabled={!query.trim()}><Gift size={18} />Find gifts</button>
         <button type="button" className="action-secondary" onClick={() => {
           setQuery(surprisePrompts[Math.floor(Math.random() * surprisePrompts.length)]);
           input.current?.focus();
@@ -161,7 +162,7 @@ function PopularGifts() {
   );
 }
 
-export default function Home({ onSearch }) {
+export default function Home() {
   return (
     <>
       <section className="discovery">
@@ -169,7 +170,7 @@ export default function Home({ onSearch }) {
           <h1>Stuck on a gift? Tell us who it's for.</h1>
           <p className="hero-copy">Describe them in a sentence and set a budget. Giftly suggests ideas and finds real products from UK shops, with prices and links.</p>
         </div>
-        <SearchBar onSearch={onSearch} />
+        <SearchBar />
       </section>
       <PopularGifts />
     </>
